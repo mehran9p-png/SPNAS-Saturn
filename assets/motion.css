@@ -750,8 +750,8 @@ body .landing .shelf .product-tile.tracking .rim{background:radial-gradient(circ
  box-shadow:0 2cqmin 0 #211738,0 2.8cqmin 0 var(--beam),0 4cqmin 10cqmin var(--beam),0 0 8cqmin var(--light)
 }
 .product-visual .emblem{
- display:grid;place-items:center;position:absolute;top:12%;width:60cqmin;aspect-ratio:1;
- transform:perspective(220cqmin) rotateY(-16deg) rotateZ(-9deg);
+ display:grid;place-items:center;position:absolute;top:12%;left:50%;width:auto;height:60%;max-height:60cqw;aspect-ratio:1;
+ z-index:1;transform:translateX(-50%) rotate(-9deg);pointer-events:none;
  background:linear-gradient(145deg,#fff 28%,#e0e2f5 75%,#fff);
  border:1px solid white;border-radius:26%;color:#302451;
  box-shadow:inset 0 -2cqmin 3cqmin #46387520,1cqmin 1cqmin 0 var(--light),2cqmin 2cqmin 0 var(--beam),3cqmin 6cqmin 8cqmin #09081d88
@@ -778,7 +778,7 @@ body .landing .shelf .product-tile.tracking .rim{background:radial-gradient(circ
 .catalog-view .product-tile .cardinfo h3{line-height:1.6;font-size:clamp(14px,1.3vw,18px)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .product-visual .emblem{transition:transform .4s ease}
- .product-tile:hover .emblem{transform:translateY(-3cqmin) rotate(-3deg)}
+ .product-tile:hover .emblem{transform:translate(-50%,-5%) rotate(-3deg)}
 }
 @media(max-width:740px){
  .catalog-view .sp-intro{display:grid;grid-template-columns:minmax(0,1fr) 42%;align-items:center;margin-bottom:12px;border-radius:18px}
@@ -927,7 +927,7 @@ body .landing .hero.orbit .orbit-links a.group-pill::after{animation:none!import
 .pass-all .i,.pass-more .i{width:16px}
 .pass-rows .pass-more{border:none;background:none;padding:0;margin:0}
 .pass-link,.pass-more summary{justify-content:center;padding:8px;min-height:44px;font-size:14px;color:var(--brand);list-style:none}
-.pass-link{background:var(--btn);color:var(--btn-ink);border-radius:13px;font-weight:bold}
+.pass-foot.pass-link{justify-content:space-between;padding:0 4px;font-size:12px;color:var(--muted)}
 .pass-more[open] summary .i{transform:rotate(180deg)}
 .pass-more summary::-webkit-details-marker,.question-list summary::-webkit-details-marker{display:none}
 @media(max-width:365px){
@@ -939,8 +939,9 @@ body .landing .hero.orbit .orbit-links a.group-pill::after{animation:none!import
 }
 @media(min-width:740px){
  .pass-panel{grid-template-columns:1fr 1.4fr}
- .pass-cover{min-height:262px;align-items:flex-end;justify-content:center;padding:182px 12px 18px}
+ .pass-cover{min-height:272px;align-items:flex-end;justify-content:center;padding:182px 12px 18px}
  .pass-copy,.pass-copy bdi{text-align:center}
+ .pass-copy bdi{font-size:clamp(22px,3.05vw,34px)}
  .pass-emblem{width:100%;height:calc(100% - 60px)}
  .pass-emblem img.pass-land{mask-image:linear-gradient(black 68%,transparent)}
  .pass-emblem img.service-logo{left:50%;width:26%;height:42%}
@@ -1139,13 +1140,9 @@ body .landing .shelf .product-tile .cardinfo{padding-block:8px}
 /* Personal storefront */
 #mobile-bar{display:none}
 .off-view,.off-view .rim:before{animation-play-state:paused!important}
-.find-promo,.studio-top{position:relative;isolation:isolate;overflow:hidden;display:flex;gap:18px;align-items:center;padding:24px;border:1px solid #bda1ff63;border-radius:25px;color:#fff;background:radial-gradient(ellipse at 0% 95%,#4280eeaa,transparent 58%),radial-gradient(circle at 85% -36%,#a65eed,transparent 61%),linear-gradient(120deg,#242065,#492383 70%,#36215a)}
-.find-promo:before,.studio-top:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff7 1px,transparent 1.5px) 0 0/18px 18px;mask-image:linear-gradient(110deg,black,transparent 65%);z-index:-1}
-.find-promo:hover{color:white;border-color:#c0b6ff}
-.promo-copy,.short-text,.desk-links a{display:grid;min-width:0;gap:4px}
-.promo-copy{flex:1;font-size:14px;color:#eee5ff}
-.promo-copy b{font-size:clamp(16px,2vw,21px);color:white;line-height:1.7}
-.find-promo>.i{width:33px;height:33px;padding:7px;flex:none;background:#fff;color:#45208b;border-radius:50%}
+.studio-top{position:relative;isolation:isolate;overflow:hidden;display:flex;gap:18px;align-items:center;padding:24px;border:1px solid #bda1ff63;border-radius:25px;color:#fff;background:radial-gradient(ellipse at 0% 95%,#4280eeaa,transparent 58%),radial-gradient(circle at 85% -36%,#a65eed,transparent 61%),linear-gradient(120deg,#242065,#492383 70%,#36215a)}
+.studio-top:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff7 1px,transparent 1.5px) 0 0/18px 18px;mask-image:linear-gradient(110deg,black,transparent 65%);z-index:-1}
+.short-text,.desk-links a{display:grid;min-width:0;gap:4px}
 .compass-art,.avatar{width:74px;height:74px;display:grid;place-items:center;flex:none;position:relative;background:linear-gradient(145deg,#fff3ab,#ffba40);color:#37135c;box-shadow:inset 0 -4px #70276933,inset 0 2px #ffffffaa,0 7px 28px #ffe16f55;border-radius:28%;transform:rotate(-10deg)}
 .compass-art .i:first-child,.avatar .i{width:60%;height:60%}
 .compass-art .i:not(:first-child){position:absolute;color:white;fill:white;width:18px;top:-13%;left:-20%}
@@ -1247,9 +1244,6 @@ body .landing .shelf .product-tile .cardinfo{padding-block:8px}
  .quiz-options button{padding:10px}
  .studio-top{min-height:137px;padding-inline:7%}
  .compass-art,.avatar{height:53px;width:53px}
- .find-promo{padding:20px 14px;gap:12px}
- .promo-copy span{font-size:12px}
- .find-promo>.i{width:25px;height:25px;padding:4px}
  .short-plan{padding:10px}
  .product-page .spotlight:has(.product-visual){display:grid;grid-template-columns:1.25fr 1fr}
  .product-page .spotlight .product-visual{height:100%;min-height:158px}
@@ -1283,5 +1277,44 @@ body .landing .shelf .product-tile .cardinfo{padding-block:8px}
  body .landing .shelf .product-tile .cardinfo{padding-inline:7px}
  body .landing .shelf .product-tile .cardinfo h3{font-size:14px;overflow-wrap:anywhere}
  body .landing .shelf .product-tile .cardfoot :is(.money,.num){font-size:13px}
- .find-promo .promo-copy{padding-right:5px}
+}
+
+/* Keep the mark in the card's own 2D layer, independent of the moving rim. */
+.brand-library{position:absolute;pointer-events:none;overflow:hidden}
+.product-visual .emblem svg.service-logo{display:block;color:#121222;fill:#121222;transition:none;transform:none}
+.product-tile.tracking .emblem svg.service-logo{transform:none}
+.pass-rows{position:relative;align-content:start;gap:7px}
+.pass-grid .pass-row{min-height:98px;gap:5px}
+.pass-rows .pass-foot{min-height:44px}
+.pass-rows .pass-more{color:var(--brand);position:relative}
+.pass-rows .pass-more summary{width:51%;justify-content:flex-start;padding:0 4px;font-size:13px}
+.pass-rows .more-foot{grid-area:2/1;justify-self:end;z-index:1;align-self:start}
+.pass-rows .pass-more{grid-area:2/1;min-width:0}
+.pass-rows .pass-row:only-child{display:flex;align-items:center;justify-content:space-between;flex-direction:row;gap:10px;background:linear-gradient(120deg,#8e78ff12,transparent),var(--panel2)}
+.pass-rows .pass-row:only-child .plan-line{display:contents}
+.pass-rows .pass-row:only-child .plan-line .i{order:3}
+.pass-rows .pass-row:only-child .money{margin-inline-start:auto}
+.pass-rows .quote-row:only-child{border-color:#47e4ac66;background:linear-gradient(115deg,#0aaf811d,transparent),var(--panel2)}
+.pass-rows .quote-row .plan-line .i{background:#76edbb;color:#152739}
+.pass-rows .quote-row .money,.pass-link .pass-all{color:#72e7be}
+[data-theme=light] :is(.pass-link .pass-all,.pass-rows .quote-row .money){color:#006e4c}
+.pass-shop+.deal-zone{margin-top:26px}
+.deal-zone .section-title .textlink{font-size:13px}
+@media(max-width:365px){
+ .pass-rows .pass-row:only-child{gap:6px}
+ .pass-row .plan-line{font-size:13px}
+ .pass-rows .pass-all{font-size:12px}
+}
+@media(min-width:740px){
+ .pass-rows{align-content:center}
+ .pass-rows>.pass-grid .pass-row{min-height:98px}
+}
+.pass-panel[data-tone=green] .pass-row .money{letter-spacing:0}
+.pass-rows .pass-more summary:hover,.pass-foot:hover .pass-all{text-decoration:underline;text-underline-offset:4px}
+.pass-shop .pass-row:focus-visible{outline-offset:-3px}
+.pass-rows .pass-more[open] .pass-grid{padding:3px 0}
+@media(min-width:740px){
+ .pass-rows .pass-row{padding:16px}
+ .pass-rows>.pass-grid .pass-row{min-height:112px}
+ .pass-rows .pass-row .money{font-size:15px}
 }
