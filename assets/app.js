@@ -400,53 +400,40 @@ const realGroups=[
 ];
 function groupName(p){return realGroups.find(g=>g[3].includes(p.slug))?.[1]||catName(p)}
 function subscriptionPicker(products){
- const groups=[
-  ['موسیقی','headset',['apple-music','spotify']],
-  ['هوش مصنوعی','spark',['chatgpt','gemini','claude','perplexity']],
-  ['ویدیو','play',['youtube-premium']]
- ].map(([label,icon,keys])=>({label,icon,items:keys.map(k=>products.find(p=>p.slug===k)).filter(Boolean)})).filter(g=>g.items.length)
- if(!groups.length)return null
- const names={'apple-music':'Apple Music',spotify:'Spotify Premium','youtube-premium':'YouTube Premium',chatgpt:'ChatGPT',gemini:'Gemini',claude:'Claude',perplexity:'Perplexity'}
- const types=D('div',{class:'sub-types',role:'group','aria-label':'نوع اشتراک'})
- const services=D('div',{class:'sub-services',role:'group','aria-label':'سرویس'})
- const body=E('div','sub-body')
- const picker=E('section','sub-picker',sect('انتخاب سریع اشتراک'),types,services,body)
- const mark=(row,i)=>Array.from(row.children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
- function show(p,i){
-  mark(services,i)
-  const plans=visibleVariants(p).filter(v=>p.slug!=='chatgpt'||v.group==='بسته‌های پایه')
-  const options=plans.length?plans:visibleVariants(p)
-  const cover=E('div','sub-cover',E('span','sub-disc',logo(p)),D('bdi',{dir:'ltr'},names[p.slug]),
-   E('span','sub-caption',!options.length?'استعلام قیمت و موجودی':p.slug==='apple-music'?'منطقهٔ حساب را انتخاب کن':p.slug==='youtube-premium'?'اشتراک یک‌ماهه':fmt(options.length)+' بسته'))
-  body.dataset.service=p.slug
-  const actions=E('div','sub-actions')
-  if(options.length){
-   const initial=startingPlan(p)
-   const selectPlan=select('quick-plan',options.map(v=>[v.id,v.name]),initial?.id)
-   selectPlan.setAttribute('aria-label','انتخاب بستهٔ '+names[p.slug])
-   const offer=D('div',{class:'sub-offer','aria-live':'polite'})
-   function update(){
-    const v=options[selectPlan.selectedIndex]
-    const path=productPath(p)+'?variant='+enc(v.id)
-    offer.replaceChildren(E('div','sub-price',D('small',{},[db.settings.demoCatalog?'قیمت نمونه':'قیمت بسته',v.duration].filter(Boolean).join(' · ')),priceTag(v)),
-      A(['دیدن بسته',I('arrow')],path,'sub-open'))
-   }
-   selectPlan.onchange=update
-   update()
-   actions.append(selectPlan,offer)
+ const services=[
+  ['chatgpt','ChatGPT','mint'],['gemini','Gemini','sky'],['claude','Claude','sun'],
+  ['perplexity','Perplexity','sea'],['spotify','Spotify','green'],
+  ['apple-music','Apple Music','rose'],['youtube-premium','YouTube Premium','red']
+ ].map(([slug,name,tone])=>({p:products.find(p=>p.slug===slug),name,tone})).filter(s=>s.p)
+ if(!services.length)return null
+ const tabs=D('div',{class:'pass-tabs',role:'group','aria-label':'انتخاب سرویس'})
+ const panel=D('div',{class:'pass-panel','aria-live':'polite'})
+ const picker=E('section','pass-shop',sect('بسته‌های اشتراک',null,A('همه سرویس‌ها','catalog','textlink','arrow')),tabs,panel)
+ function show({p,name,tone},index){
+  Array.from(tabs.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+  const all=visibleVariants(p)
+  const base=all.filter(v=>v.group==='بسته‌های پایه')
+  const plans=(base.length?base:all).slice().sort((a,b)=>a.price-b.price)
+  panel.dataset.tone=tone
+  const subtitle=!plans.length?'استعلام قیمت و موجودی':p.slug==='apple-music'?'منطقهٔ حساب اپل را انتخاب کن':brandOf(p)[1]
+  const cover=E('div','pass-cover',E('div','pass-copy',D('bdi',{dir:'ltr'},name),D('span',{},subtitle)),E('span','pass-stack',logo(p)))
+  const rows=E('div','pass-rows')
+  if(!plans.length){
+   rows.append(D('a',{class:'pass-link',href:'https://t.me/vaslkar'},I('paperPlane'),'استعلام از پشتیبانی تلگرام',I('arrow')))
   }else{
-   actions.append(E('p','sub-note','برای اطلاع از قیمت و مدت اشتراک اسپاتیفای، از پشتیبانی بپرس.'),D('a',{href:'https://t.me/vaslkar',class:'sub-open'},'استعلام در تلگرام',I('paperPlane')))
+   const row=v=>A([E('span','pass-name',D('bdi',{},v.name)),priceTag(v),I('arrow')],productPath(p)+'?variant='+enc(v.id),'pass-row')
+   rows.append(...plans.slice(0,3).map(row))
+   if(plans.length>3){
+    const more=D('details',{class:'pass-more'},D('summary',{},'نمایش '+fmt(plans.length-3)+' بستهٔ دیگر',I('down')),plans.slice(3).map(row))
+    more.ontoggle=()=>{more.firstChild.firstChild.textContent=more.open?'بستن فهرست':'نمایش '+fmt(plans.length-3)+' بستهٔ دیگر'}
+    rows.append(more)
+   }
+   rows.append(A([db.settings.demoCatalog?'قیمت‌های نمونه':'جزئیات اشتراک',E('span','pass-all','همهٔ بسته‌های '+name,I('arrow'))],productPath(p),'pass-foot'))
   }
-  body.replaceChildren(cover,actions)
+  panel.replaceChildren(cover,rows)
  }
- function choose(g,i){
-  mark(types,i)
-  services.hidden=g.items.length===1
-  services.replaceChildren(...g.items.map((p,j)=>D('button',{type:'button',onclick:()=>show(p,j)},logo(p),D('bdi',{dir:'ltr'},names[p.slug]))))
-  show(g.items[0],0)
- }
- groups.forEach((g,i)=>types.append(D('button',{type:'button',onclick:()=>choose(g,i)},I(g.icon),g.label)))
- choose(groups[0],0)
+ services.forEach((s,i)=>tabs.append(D('button',{type:'button',title:s.name,'aria-label':s.name,onclick:()=>show(s,i)},logo(s.p),D('bdi',{dir:'ltr'},s.name))))
+ show(services[0],0)
  return picker
 }
 function subscriptionHelp(){
