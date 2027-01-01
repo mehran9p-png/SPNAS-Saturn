@@ -445,14 +445,14 @@ function subscriptionPicker(products){
  const tabs=D('div',{class:'pass-tabs',role:'group','aria-label':'انتخاب سرویس'})
  const panel=D('div',{class:'pass-panel','aria-live':'polite'})
  const picker=E('section','pass-shop',sect('بسته‌های اشتراک',null,A('همه سرویس‌ها','catalog','textlink','arrow')),E('div','pass-dock',tabs,panel))
- function build({p,name}){
+ function build({p,name,tone}){
   const all=visibleVariants(p)
   const base=all.filter(v=>v.group==='بسته‌های پایه')
   const plans=(base.length?base:all).slice().sort((a,b)=>a.price-b.price)
   const subtitle=!plans.length?'استعلام قیمت و موجودی':p.slug==='apple-music'?'منطقهٔ حساب اپل را انتخاب کن':brandOf(p)[1]
   const cover=E('div','pass-cover',
    E('div','pass-copy',D('bdi',{dir:'ltr'},name),D('span',{},subtitle)),
-   E('div','pass-emblem',logo(p)))
+   E('div','pass-emblem',D('img',{class:'pass-land',src:'/assets/art/view-'+tone+'.svg',alt:''}),logo(p)))
   const rows=E('div','pass-rows')
   if(!plans.length){
    rows.append(D('a',{class:'pass-link',href:'https://t.me/vaslkar'},I('paperPlane'),'استعلام از پشتیبانی تلگرام',I('arrow')))
@@ -481,6 +481,7 @@ function subscriptionPicker(products){
   if(active===index)return
   const previous=active
   active=index
+  if(previous>=0)history.replaceState({...history.state,service:services[index].p.slug},'')
   Array.from(tabs.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
   panel.dataset.tone=tone
   const [cover,rows]=views[index]
@@ -494,7 +495,8 @@ function subscriptionPicker(products){
   }
  }
  services.forEach((s,i)=>tabs.append(D('button',{type:'button',title:s.name,'aria-label':s.name,onclick:()=>show(s,i)},E('span','pass-icon',logo(s.p),I('check')),D('bdi',{dir:'ltr'},s.name.replace(' Premium','')))))
- show(services[0],0)
+ const initial=Math.max(0,services.findIndex(s=>s.p.slug===history.state?.service))
+ show(services[initial],initial)
  return picker
 }
 function subscriptionHelp(){
@@ -755,7 +757,7 @@ function matchesProduct(p, query) {
     if(content===undefined){content=norm([p.name,p.description,catName(p),...(brandOf(p)?.[2]||[]),...visibleVariants(p).map(v=>v.name)].join(' '));searchIndex.set(p,content)}
     return terms.every(term=>content.includes(term));
 }
-function norm(s) { return String(s || '').trim().normalize('NFKC').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/چت[‌ ]?جی[‌ ]?پی[‌ ]?تی/g,'chatgpt').replace(/جمینای|جمنای/g,'gemini').replace(/کلود/g,'claude').replace(/پرپلکسیتی/g,'perplexity').replace(/ي/g, 'ی').replace(/ك/g, 'ک').toLowerCase(); }
+function norm(s) { return String(s || '').trim().normalize('NFKC').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/چت[‌ ]?جی[‌ ]?پی[‌ ]?تی/g,'chatgpt').replace(/جمینای|جمنای/g,'gemini').replace(/کلاد|کلود/g,'claude').replace(/(?:ا|آ)پل[‌ ]?م(?:یو|و)زیک/g,'apple music').replace(/یو[‌ ]?تیوب/g,'youtube').replace(/ا?سپاتی[‌ ]?فای/g,'spotify').replace(/پریمیوم/g,'premium').replace(/پرپلکسیتی/g,'perplexity').toLowerCase(); }
 // Only rank the existing products when the indexed search has no match.
 function nearby(items,terms){
  const pairs=s=>new Set([...s].slice(1).map((c,i)=>s[i]+c));
@@ -949,7 +951,14 @@ function viewProduct(slug) {
         if (sel) group = sel.group || 'بسته‌ها';
     }
     function visible() { return all.filter(v => (v.group || 'بسته‌ها') === group && norm(v.name).includes(norm(query))); }
+    let firstSummary=true;
     function renderSummary() {
+        if(!firstSummary && sel && location.hash.startsWith('#/product/')){
+            const params=route().query;
+            params.set('variant',sel.id);
+            history.replaceState(history.state,'','#/'+productPath(p)+'?'+params);
+        }
+        firstSummary=false;
         jump.remove();
         dock.replaceChildren();
         if(sel)dock.append(E('div','dock-choice',D('bdi',{},sel.name),money(sel.price)),
