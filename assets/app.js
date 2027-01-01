@@ -57,7 +57,7 @@ function readTheme(){return readLocal('theme','dark')==='light'?'light':'dark'}
 function applyTheme(){
  document.documentElement.dataset.theme=theme;
  $('meta[name=color-scheme]').content=theme;
- $('meta[name=theme-color]').content=theme==='light'?'#f1f8f4':'#041b15';
+ $('meta[name=theme-color]').content=theme==='light'?'#fbfaff':'#0e0d18';
 }
 theme=readTheme();
 applyTheme();
@@ -96,7 +96,7 @@ function currentPath() { let h = location.hash.slice(1).replace(/^\//, ''); if (
     return h; let m = location.pathname.slice(storefrontBase.length).match(/^\/(product|blog)\/([^/]+)\/?$/); return m ? (m[1] === 'blog' ? 'article' : 'product') + '/' + m[2] : 'home'; }
 function requireUser() { if (db.user)
     return true; backTo = currentPath(); go('login'); return false; }
-function brand() { return D('a', { class: 'brand', href: '#/home', 'aria-label': db.settings.brand + '، صفحه اصلی' }, D('img', { src: '/assets/art/mark.svg?v=emerald1', alt: '', width: 38, height: 38 }), D('span', {}, D('strong', {}, db.settings.brand || 'SPNAS'), D('small', { class: 'english' }, 'DIGITAL STORE'))); }
+function brand() { return D('a', { class: 'brand', href: '#/home', 'aria-label': db.settings.brand + '، صفحه اصلی' }, D('img', { src: '/assets/art/mark.svg?v=violet2', alt: '', width: 38, height: 38 }), D('span', {}, D('strong', {}, db.settings.brand || 'SPNAS'), D('small', { class: 'english' }, 'DIGITAL STORE'))); }
 function updateThemeIcons(){
  for(const button of document.querySelectorAll('.theme-toggle,.mobile-theme')){
   button.querySelector('svg')?.replaceWith(I(theme==='light'?'moon':'sun'));
