@@ -274,7 +274,7 @@ function edgeLight(tile) {
     tile.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse') clear();});
     return tile;
 }
-// Keep the storefront shelf compact. Use larger vector art in the catalog.
+// Share the same vector artwork across all product cards.
 function productVisual(p){
  if(p.image)return artwork(p)
  const category=db.categories.find(c=>c.id===p.categoryId)?.slug
@@ -288,7 +288,7 @@ function productCard(p) {
     const inquiry=!target && ['roblox','spotify'].includes(p.slug);
     const href = inquiry ? '#/contact' : p.offer ? '#/'+productPath(p)+'?variant='+enc(target.id) : '#/'+productPath(p);
     return edgeLight(D('a',{class:'itemcard product-tile',href,'data-shape':p.slug,'data-testid':'product-card'},
-        E('div','cardimage',route().p==='home'?artwork(p):productVisual(p),!inquiry && E('span','plan-count',fmt(visibleVariants(p).length)+' بسته')),
+        E('div','cardimage',productVisual(p),!inquiry && E('span','plan-count',fmt(visibleVariants(p).length)+' بسته')),
         E('div','cardinfo',D('h3',{},p.name),E('span','purpose',p.offer?.name || brandOf(p)?.[1] || catName(p)),target && E('span','details-line',[target.duration,target.group].filter(Boolean).join(' · '))),
         E('div','cardfoot',target ? D('span',{},D('small',{},db.settings.demoCatalog ? (p.offer?'قیمت نمونه':'نمونه از') : (p.offer?'قیمت':'شروع از')),priceTag(target)):inquiry?E('strong','inquiry','تماس بگیرید'):tag('ناموجود'),I('arrow'))));
 }
@@ -419,10 +419,10 @@ function groupName(p){return realGroups.find(g=>g[3].includes(p.slug))?.[1]||cat
 function comparison(items){
  const rows=items.map(p=>{
   const v=startingPlan(p);
-  const info=[groupName(p),'مدت: '+(v?.duration||'—'),v?.group||'گروه: —'].join(' · ');
-  return A([E('span','compare-logo service-art '+p.slug,logo(p)),
+  const info=[brandOf(p)?.[1]||groupName(p),v?.duration].filter(Boolean).join(' · ');
+  return A([E('span','compare-logo',productVisual(p)),
    E('span','compare-copy',D('strong',{},p.name),D('span',{},info)),
-   E('strong','compare-value',v?money(v.price):'تماس بگیرید')],v?productPath(p):'contact','compare-product');
+   E('strong','compare-value',v?money(v.price):'تماس بگیرید'),I('arrow')],v?productPath(p):'contact','compare-product');
  });
  return E('section','section comparison',sect('مقایسهٔ محصولات'),db.settings.demoCatalog&&hint('قیمت‌های نمونه'),
   E('div','product-comparisons',rows));
@@ -431,7 +431,7 @@ function guideCard(a){
  const icon=/سفارش/.test(a.title)?'parcel':/حساب/.test(a.title)?'privacy':/API/i.test(a.title)?'codeGuide':'selectPlan';
  const minutes=Math.max(1,Math.ceil(a.body.trim().split(/\s+/).length/200));
  const published=a.publishedAt?date(a.publishedAt):'—';
- return A([E('span','rim'),E('span','guide-symbol',I(icon)),D('b',{},a.title),D('small',{},'حدود '+fmt(minutes)+' دقیقه · تاریخ انتشار '+published)],articlePath(a),'read-card');
+ return A([E('span','rim'),E('span','guide-symbol',I(icon)),D('b',{},a.title),D('small',{},fmt(minutes)+' دقیقه مطالعه'+(published==='—'?'':' · '+published)),I('arrow')],articlePath(a),'read-card');
 }
 function trustPanel(){
     const telegram='https://t.me/vaslkar';
@@ -503,9 +503,9 @@ function lightPage(r,pg){
    const slug=mainSlugs[index%mainSlugs.length]
    if(tile.dataset.slug===slug)return
    tile.dataset.slug=slug
-   tile.replaceChildren(logo({slug}))
+   tile.firstElementChild.replaceWith(logo({slug}))
   }
-  let moving=false,direction=1
+  let moving=false,direction=1,field
   function place(index,key,u){
    if(!moving){
     moving=true
@@ -518,6 +518,15 @@ function lightPage(r,pg){
     setMark(rear,index+(direction===1?1:mainSlugs.length-1))
     setMark(incoming,index)
    }
+   // Carry the particle surface inside the front tile. Transfer it only
+   // while transparent, with both service marks visible at the crossing.
+   const carrier=u<.5?tiles[0]:incoming
+   const blend=Math.min(1,Math.max(0,(Math.abs(u-.5)-.08)/.32))
+   const reveal=blend*blend*(3-2*blend)
+   if(field){
+    if(field.parentNode!==carrier)carrier.append(field)
+    field.style.opacity=reveal
+   }
    tiles.forEach((tile,n)=>{
     const angle=(direction*u-n)*turn
     const x=Math.sin(angle), depth=(1+Math.cos(angle))/2
@@ -525,14 +534,13 @@ function lightPage(r,pg){
     tile.style.transform='translate('+78*x+'%,'+y+'%) rotate('+(-4+17*x)+'deg) scale('+(.66+.34*depth)+')'
     tile.style.zIndex=String(Math.round(depth*100))
     tile.style.opacity=.72+.28*depth
-    const shade=Math.max(0,(depth-.42)/.58)
+    const shade=field&&tile===carrier?reveal:0
     tile.style.setProperty('--depth',shade)
     let opacity=1-shade
     if(tile===rear)opacity*=Math.min(1,Math.abs(u-.5)*4)
     if(tile===incoming&&tile.dataset.slug!==key)opacity*=Math.max(0,1-2*u)
     tile.firstChild.style.opacity=opacity
    })
-   cloud.style.opacity=1-.86*Math.sin(Math.PI*u)**2
    if(u===1){
     moving=false
     if(direction===1)tiles.push(tiles.shift())
@@ -545,6 +553,7 @@ function lightPage(r,pg){
   moving=false
   SPFX.mount(cloud,mainSlugs,{change(index,key,u){
    if(!cloud.dataset.ready){
+    field=cloud.querySelector('.sp-field')
     cloud.dataset.ready='true'
     tiles.forEach((tile,n)=>setMark(tile,index+n))
     place(index,key,0)
@@ -616,7 +625,7 @@ function enhanceView(){
     if(!['home','tour','catalog','sale','best','blog','faq','contact','terms','article'].includes(routeName))return;
     const view=activeView;
     if(!window.flowReady){
-        flowLoading??=loadScript('/assets/particles.js?v=saturn1')
+        flowLoading??=loadScript('/assets/particles.js?v=saturn3')
           .catch(()=>{flowLoading=null;console.warn('نمای ثابت فروشگاه فعال است.')});
         return;
     }

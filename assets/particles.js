@@ -247,7 +247,7 @@ function mountHero(host,keys,change){
  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
  canvas.setAttribute('aria-hidden','true')
  field.append(canvas);host.replaceChildren(field);host.dataset.engine='canvas'
- const side=low?192:384, density=low?72:132, total=density*density
+ const side=low?192:384, density=low?56:96, total=density*density
  canvas.width=canvas.height=side
  const models=new Map(), seed=random(5543)
  const offsets=Float32Array.from({length:total*2},()=>seed()-.5)
@@ -259,7 +259,7 @@ function mountHero(host,keys,change){
    const stamp=document.createElement('canvas')
    stamp.width=stamp.height=side
    const c=stamp.getContext('2d',{willReadFrequently:true})
-   const width=side*.92
+   const width=side*.85
    c.drawImage(image,(side-width)/2,(side-width)/2,width,width)
    c.globalCompositeOperation='source-in'
    c.fillStyle=inks[key];c.fillRect(0,0,side,side)
@@ -302,9 +302,9 @@ function mountHero(host,keys,change){
  function draw(now){
   frame=0
   if(!running()||!next)return
-  if(low&&current&&now-lastPaint<30){frame=requestAnimationFrame(draw);return}
+  if(current&&now-lastPaint<13){frame=requestAnimationFrame(draw);return}
   lastPaint=now
-  const t=current&&!reduced.matches?clamp((now-start)/1350):1
+  const t=current&&!reduced.matches?clamp((now-start)/820):1
   change(selected,keys[selected],easing(t))
   ctx.clearRect(0,0,side,side)
   if(t>=1){
@@ -315,7 +315,7 @@ function mountHero(host,keys,change){
     queued=null
     if(requested!==selected){choose(requested);return}
    }
-   if(pinned===keys[selected])pinExpiry=due=performance.now()+8150
+   if(pinned===keys[selected])pinExpiry=due=performance.now()+3700
    sync();return
   }
   const u=easing(t), spread=Math.sin(Math.PI*u), dot=side/density*1.08
@@ -323,8 +323,8 @@ function mountHero(host,keys,change){
   ctx.globalAlpha=.88*Math.min(1,t*6,(1-t)*6);ctx.fillStyle='rgb('+next.rgb.map((v,i)=>Math.round(current.rgb[i]*(1-u)+v*u)).join(',')+')'
   for(let i=0;i<total;i++){
    const a=current.cloud[i],b=next.cloud[i]
-   const x=(a%side)*(1-u)+(b%side)*u+spread*side*.44*offsets[2*i]
-   const y=(a/side|0)*(1-u)+(b/side|0)*u+spread*side*.38*offsets[2*i+1]
+   const x=(a%side)*(1-u)+(b%side)*u+spread*side*.21*offsets[2*i]
+   const y=(a/side|0)*(1-u)+(b/side|0)*u+spread*side*.21*offsets[2*i+1]
    ctx.fillRect(x,y,dot,dot)
   }
   ctx.globalAlpha=clamp((t-.75)*4);ctx.drawImage(next.stamp,0,0)
@@ -339,7 +339,7 @@ function mountHero(host,keys,change){
   try{
    const model=await load(key)
    if(!alive||ticket!==serial)return
-   next=model;start=performance.now();due=start+4500
+   next=model;start=performance.now();due=start+2900
    pausedAt=running()?0:start
    sync()
    if(!reduced.matches)load(keys[(i+1)%keys.length]).catch(()=>{})
@@ -350,7 +350,7 @@ function mountHero(host,keys,change){
     ctx.save();ctx.scale(side/118,side/118);ctx.translate(9,14);ctx.fillStyle='#281341';ctx.fill(mark);ctx.restore()
     current={rgb:[190,170,242],stamp:canvas,cloud:new Uint32Array(total).fill(Math.floor(side*side/2))}
    }
-   next=null;due=performance.now()+4500;sync()
+   next=null;due=performance.now()+2900;sync()
   }
  }
  function follow(e){
@@ -358,7 +358,7 @@ function mountHero(host,keys,change){
   if(!card||reduced.matches||(e.relatedTarget instanceof Node&&card.contains(e.relatedTarget)))return
   const idx=keys.indexOf(card.dataset.shape)
   if(idx>=0){
-   pinned=keys[idx];pinExpiry=due=performance.now()+8150
+   pinned=keys[idx];pinExpiry=due=performance.now()+3700
    if(idx===selected){queued=null;sync()}
    else choose(idx)
   }
@@ -413,7 +413,7 @@ function mount(host,keys,{story=false,change=()=>{}}={}){
    const same=model===points
    if(model&&!same)previous.set(out)
    else previous.fill(0)
-   model=points;key=k;ready=i;start=performance.now()-(same?3000:0);deadline=clock+5.25
+   model=points;key=k;ready=i;start=performance.now()-(same?3000:0);deadline=clock+(story?5.25:3.3)
 
 
    play()
@@ -487,7 +487,7 @@ function mount(host,keys,{story=false,change=()=>{}}={}){
    choose((selected+1)%keys.length)
   }
   const elapsed=pause?3:(ms-start)/1000
-  const phase=clamp(elapsed/1.22)
+  const phase=clamp(elapsed/(story?1.22:.86))
   const progress=easing(phase),turn=Math.sin(PI*progress)
   if(phase===1&&ready===selected&&host.dataset.settled!==key)host.dataset.settled=key
   const ease=1-Math.exp(-dt*7)

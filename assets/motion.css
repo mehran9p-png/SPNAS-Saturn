@@ -544,10 +544,9 @@ body .landing .hero.orbit .orbit-links a.group-pill{
 }
 .compare-product:hover,.landing .read-card:hover{border-color:var(--brand)}
 .compare-product .compare-logo{
- width:50px;height:50px;background:color-mix(in srgb,var(--halo) 22%,white);border-radius:16px;box-shadow:0 4px 12px color-mix(in srgb,var(--halo) 24%,transparent)
+ width:82px;height:68px;border-radius:14px;overflow:hidden;border:1px solid #b497ff38
 }
-.compare-product .compare-logo:before{content:none}
-.compare-logo.service-art .service-logo{width:78%;padding:9%;background:white;border-radius:12px;box-shadow:none}
+.compare-logo .product-visual{width:100%;height:100%}
 .compare-copy{display:grid;gap:3px}
 .compare-copy span{color:var(--muted);font-size:13px}
 .compare-value,.compare-value .money{font-size:14px;color:var(--brand)}
@@ -555,9 +554,9 @@ body .landing .hero.orbit .orbit-links a.group-pill{
 @media(max-width:980px){.product-comparisons{grid-template-columns:1fr}}
 @media(max-width:550px){
  .landing .shelf .product-tile .cardimage{aspect-ratio:2.12}
- .compare-product{grid-template-columns:46px 1fr;padding:12px;gap:3px 12px;font-size:14px}
- .compare-product .compare-logo{width:46px;height:46px;grid-row:1/3}
- .compare-value{grid-column:2;justify-self:end}
+ .compare-product{grid-template-columns:76px minmax(0,1fr);padding:10px;gap:3px 12px;font-size:14px}
+ .compare-product .compare-logo{width:76px;height:74px;grid-row:1/3}
+ .compare-value{grid-column:2;justify-self:start}
  .product-comparisons{gap:9px}
 }
 :root[data-theme=light] .landing .trust-panel{
@@ -649,24 +648,12 @@ body .landing .shelf .offer-band .offer-strip{
 }
 body .landing .shelf .product-tile :is(.service-art:before,.service-art:after),
 body .landing .shelf .product-tile:after{display:none}
-body .landing .shelf .product-tile .cardimage{height:clamp(72px,8vw,98px);aspect-ratio:auto;background:none}
-:root body .landing .shelf .product-tile .cardimage .service-art{
- display:flex;justify-content:flex-start;padding-inline:13px;
- background:radial-gradient(circle at 83% 45%,#a586ff40,transparent 50%);
-}
-.landing .shelf .product-tile .cardimage:after{
- content:"";position:absolute;inset:0;background:url(art/mark.svg) left -17px top -25px / 115px no-repeat;
- transform:rotate(-10deg);opacity:.085;pointer-events:none
-}
-body .landing .shelf .product-tile .service-logo{
- width:clamp(46px,5vw,64px);height:auto;aspect-ratio:1;object-fit:contain;background:#faf9ff;
- padding:8px;border-radius:15px;box-shadow:0 5px 16px #0a06233d;transform:none
-}
+body .landing .shelf .product-tile .cardimage{aspect-ratio:1.65;height:auto;background:none}
 body .landing .shelf .product-tile .plan-count{
- inset:50% auto auto 10px;transform:translateY(-50%);background:var(--panel2);color:var(--ink);
- border:1px solid var(--line);padding:2px 7px;font-size:12px;border-radius:20px;z-index:2
+ inset:6px auto auto 6px;transform:none;color:white;background:#100e26df;
+ border:1px solid #ffffff36;padding:1px 5px;font-size:12px;border-radius:10px;z-index:2
 }
-body .landing .shelf .product-tile .cardinfo{padding:0 12px 12px;min-height:0;gap:3px}
+body .landing .shelf .product-tile .cardinfo{padding:10px 12px;min-height:0;gap:3px}
 body .landing .shelf .product-tile .cardinfo h3{font-size:clamp(15px,1.3vw,19px);height:auto;min-height:0}
 body .landing .shelf .product-tile .cardinfo span{font-size:13px;line-height:1.65;min-height:0}
 body .landing .shelf .product-tile .cardfoot{margin-inline:12px;padding:9px 0 11px;position:relative}
@@ -707,8 +694,15 @@ body .landing .shelf .product-tile .inquiry{font-size:14px}
 }
 .landing .hero.has-particles .mix-wing img{position:relative}
 body .landing .hero.orbit.has-particles .orbit-scene .sp-cloud{
- z-index:101;background:none;box-shadow:none;border-color:transparent
+ visibility:hidden
 }
+.landing .hero.orbit .mix-wing .sp-field{
+ position:absolute;inset:5%;width:90%;height:90%;overflow:hidden;
+ border-radius:24%;pointer-events:none
+}
+.landing .hero.has-particles .mix-wing{will-change:transform;contain:paint}
+.landing .hero.has-particles .mix-wing img{pointer-events:none}
+
 body .landing .hero.orbit .orbit-links a.group-pill{
  min-height:42px;box-shadow:inset 0 2px 3px #ffffff85,inset 0 -2px 5px #43118320,0 3px 9px var(--halo-btn)
 }
@@ -807,4 +801,49 @@ body .landing .shelf .offer-strip .product-tile:is(:hover,:focus-visible){
  .catalog-view .sp-intro .sp-keys{gap:0}
  .catalog-view .product-tile .product-visual+.plan-count{padding-inline:3px;top:3px;left:3px}
  .catalog-view .selection .offer-strip{grid-auto-columns:max(148px,calc((100% - 10px)/2))}
+}
+
+/* Secondary shelves, comparison and help cards. */
+.landing .comparison .compare-product,.landing .step,.landing .read-card{
+ border-radius:17px;border:1px solid var(--line);background:linear-gradient(125deg,#a289ff0d,transparent),var(--panel);
+ box-shadow:0 4px 14px #07051812
+}
+.landing .compare-product:is(:hover,:focus-visible),.landing .read-card:is(:hover,:focus-visible){border-color:var(--brand)}
+.landing .compare-copy strong{font-size:15px;line-height:1.55}
+.landing .compare-copy span,.landing .step .hint,.landing .read-card small{font-size:13px;line-height:1.75;color:var(--muted)}
+.landing .comparison .compare-value .num{font-size:15px}
+.landing>.offer-band{padding:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.landing>.offer-band .section-title :is(h2,a){color:var(--ink)}
+.landing>.offer-band .offer-strip .product-tile{padding:0;overflow:hidden;border-radius:16px;background:var(--bg);color:var(--ink)}
+.landing>.offer-band .product-tile .cardinfo{padding:10px}
+.landing>.offer-band .product-tile .cardfoot{margin-inline:10px;padding-block:9px}
+.landing>.offer-band .product-tile :is(.money,.cardinfo h3){color:var(--ink);font-size:14px;line-height:1.6}
+.landing>.offer-band .product-tile :is(.purpose,.details-line,small){color:var(--muted);font-size:13px}
+@media(max-width:740px){
+ body .landing .assurance{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:0;padding:0}
+ body .landing .assurance a{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:62px;padding:8px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;text-align:right
+ }
+ body .landing .assurance strong{font-size:13px}
+ body .landing .assurance a svg.i{width:35px;height:35px;flex-shrink:0;padding:7px}
+ body .landing .step{gap:12px}
+ body .landing .step svg.i{flex-shrink:0}
+ body .landing>.offer-band .offer-strip{grid-auto-columns:max(150px,calc((100% - 10px)/2));gap:10px}
+}
+.landing .comparison .compare-product{grid-template-columns:auto minmax(0,1fr) auto auto}
+.landing :is(.compare-product,.read-card)>.i{width:20px;height:20px;color:var(--brand);align-self:center}
+.landing .guide-list .read-card{
+ display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-rows:1fr auto;
+ align-items:center;gap:4px 12px;padding:14px;min-height:96px
+}
+.landing .read-card .guide-symbol{grid-row:1/3;height:46px;width:46px}
+body .landing .read-card .guide-symbol svg.i{background:none;box-shadow:none}
+.landing .read-card b{font-size:15px;align-self:end}
+.landing .read-card small{grid-column:2;align-self:start}
+.landing .read-card>.i{grid-column:3;grid-row:1/3}
+@media(max-width:740px){.landing .guide-list{grid-template-columns:1fr;gap:10px}}
+@media(max-width:550px){
+ .landing .comparison .compare-product{grid-template-columns:76px minmax(0,1fr) 20px;gap:2px 10px}
+ .landing .compare-product>.i{grid-column:3;grid-row:1/3}
 }
