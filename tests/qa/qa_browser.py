@@ -42,7 +42,7 @@ def audit(page, base, size, screens=None):
     no_overflow(page,(size,'home light'))
     if screens and size[0] in (390,1440):
         page.screenshot(path=screens/f'light-{size[0]}.png')
-    theme_toggle.first.click()
+    page.get_by_role('button',name='فعال کردن حالت تیره').filter(visible=True).first.click()
     expect(page.locator('html')).to_have_attribute('data-theme','dark')
     for pathname, heading in [('/product/chatgpt','اشتراک ChatGPT'),('/blog/choose-plan','چطور بسته مناسب را انتخاب کنیم؟')]:
         response=page.goto(base+pathname,wait_until='networkidle')
@@ -143,9 +143,12 @@ def journey(page,base,screens):
     page.keyboard.press('Escape')
     page.get_by_role('button',name='دیدگاه‌ها',exact=True).click()
     page.locator('textarea[name=body]').fill('دیدگاه آزمون محلی مرورگر')
-    page.get_by_role('button',name='ارسال برای بررسی').click()
+    with page.expect_response(lambda r:r.request.method=='POST' and r.url.endswith('/reviews')) as posted:
+        page.get_by_role('button',name='ارسال برای بررسی').click()
+    assert posted.value.json()['status']=='pending'
     expect(page.locator('textarea[name=body]')).to_have_value('')
     page.goto(base+'/?qa=logout#/account')
+    page.locator('.desk-login').click()
     page.get_by_role('button',name='خروج از حساب').click()
     page.get_by_role('dialog').get_by_role('button',name='خروج',exact=True).click()
     expect(page).to_have_url(re.compile(r'#/home$'))
@@ -156,6 +159,7 @@ def admin_journey(page,base,screens=None):
     page.locator('input[name=email]').fill(EMAIL)
     page.locator('input[name=password]').fill(PASSWORD)
     page.get_by_test_id('login-submit').click()
+    page.locator('.desk-login').click()
     expect(page.get_by_role('link',name='پنل مدیریت')).to_be_visible()
     page.get_by_role('link',name='پنل مدیریت').click()
     expect(page.locator('main h1')).to_have_text('میز کار فروشگاه')

@@ -130,12 +130,12 @@ def first_variant(boot):
     return result
 
 def order_request(v, n=2, key=None):
-    return {'items':[{'variantId':v['id'],'quantity':n}],'expectedTotal':v['price']*n,'idempotencyKey':key or str(uuid.uuid4())}
+    return {'items':[{'variantId':v['id'],'quoteVersion':v['quoteVersion'],'quantity':n}],'expectedTotal':v['price']*n,'idempotencyKey':key or str(uuid.uuid4())}
 
 def check_demo(base, admin=False):
     u, bootstrap = tenant(base,'one')
     other, _ = tenant(base,'two')
-    assert len(bootstrap['categories']) == 9
+    assert len(bootstrap['categories']) == 13
     assert not {'console','mobile','pc','xbox'}.intersection(c['slug'] for c in bootstrap['categories'])
     assert len(bootstrap['products']) >= 10
     assert bootstrap['articles']
