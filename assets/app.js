@@ -304,23 +304,6 @@ function collectionPage(kind) {
         'بر اساس تعداد فروش در سفارش‌های پرداخت‌شدهٔ واقعی.'),
         items.length ? E('div','cards',items.map(productCard)) : empty(sale?'در حال حاضر بستهٔ تخفیف‌دار نداریم.':'هنوز فروش کافی برای رتبه‌بندی ثبت نشده است.',A('مشاهده محصولات','catalog','button primary')));
 }
-function buyingSteps(){
- const steps=[
-   ['selectPlan','انتخاب بسته','قیمت و شرایط بسته‌ها را مقایسه کنید.'],
-   ['bankCard','ثبت و پرداخت','سبد را بررسی کنید و مبلغ سفارش را بپردازید.'],
-   ['parcel','پیگیری تحویل','وضعیت و اطلاعات تحویل را در سفارش‌های من ببینید.']
- ];
- return E('section','section',sect('چطور خرید کنم؟'),E('ol','steps',steps.map(([icon,title,desc],i)=>
-   E('li','step',I(icon),D('div',{},D('strong',{},fmt(i+1)+' · '+title),hint(desc))))));
-}
-function serviceGuide() {
-    return E('div','assurance',[
-        ['privacy','حریم خصوصی','رمز و کد ورودت را نفرست','faq'],
-        ['parcel','پیگیری خرید','از ثبت تا تحویل','orders'],
-        ['headset','پشتیبانی','گفت‌وگو با فروشگاه','tickets'],
-        ['refund','بازگشت وجه','بررسی شرایط هر بسته','terms']
-    ].map(([ic,title,desc,url])=>A([I(ic),D('div',{},D('strong',{},title),D('small',{},desc))],url)));
-}
 function monthlyCost(v){
     const duration=norm(v.duration);
     const months=duration==='یک سال'?12:duration==='دو ماه'?2:Number(duration.match(/^(\d+) ماه(?:ه)?$/)?.[1]);
@@ -416,16 +399,69 @@ const realGroups=[
  ['vpn','محصول','security',['surfshark','windscribe']]
 ];
 function groupName(p){return realGroups.find(g=>g[3].includes(p.slug))?.[1]||catName(p)}
-function comparison(items){
- const rows=items.map(p=>{
-  const v=startingPlan(p);
-  const info=[brandOf(p)?.[1]||groupName(p),v?.duration].filter(Boolean).join(' · ');
-  return A([E('span','compare-logo',productVisual(p)),
-   E('span','compare-copy',D('strong',{},p.name),D('span',{},info)),
-   E('strong','compare-value',v?money(v.price):'تماس بگیرید'),I('arrow')],v?productPath(p):'contact','compare-product');
- });
- return E('section','section comparison',sect('مقایسهٔ محصولات'),db.settings.demoCatalog&&hint('قیمت‌های نمونه'),
-  E('div','product-comparisons',rows));
+function subscriptionPicker(products){
+ const groups=[
+  ['موسیقی','headset',['apple-music','spotify']],
+  ['هوش مصنوعی','spark',['chatgpt','gemini','claude','perplexity']],
+  ['ویدیو','play',['youtube-premium']]
+ ].map(([label,icon,keys])=>({label,icon,items:keys.map(k=>products.find(p=>p.slug===k)).filter(Boolean)})).filter(g=>g.items.length)
+ if(!groups.length)return null
+ const names={'apple-music':'Apple Music',spotify:'Spotify Premium','youtube-premium':'YouTube Premium',chatgpt:'ChatGPT',gemini:'Gemini',claude:'Claude',perplexity:'Perplexity'}
+ const types=D('div',{class:'sub-types',role:'group','aria-label':'نوع اشتراک'})
+ const services=D('div',{class:'sub-services',role:'group','aria-label':'سرویس'})
+ const body=E('div','sub-body')
+ const picker=E('section','sub-picker',sect('انتخاب سریع اشتراک'),types,services,body)
+ const mark=(row,i)=>Array.from(row.children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+ function show(p,i){
+  mark(services,i)
+  const plans=visibleVariants(p).filter(v=>p.slug!=='chatgpt'||v.group==='بسته‌های پایه')
+  const options=plans.length?plans:visibleVariants(p)
+  const cover=E('div','sub-cover',E('span','sub-disc',logo(p)),D('bdi',{dir:'ltr'},names[p.slug]),
+   E('span','sub-caption',!options.length?'استعلام قیمت و موجودی':p.slug==='apple-music'?'منطقهٔ حساب را انتخاب کن':p.slug==='youtube-premium'?'اشتراک یک‌ماهه':fmt(options.length)+' بسته'))
+  body.dataset.service=p.slug
+  const actions=E('div','sub-actions')
+  if(options.length){
+   const initial=startingPlan(p)
+   const selectPlan=select('quick-plan',options.map(v=>[v.id,v.name]),initial?.id)
+   selectPlan.setAttribute('aria-label','انتخاب بستهٔ '+names[p.slug])
+   const offer=D('div',{class:'sub-offer','aria-live':'polite'})
+   function update(){
+    const v=options[selectPlan.selectedIndex]
+    const path=productPath(p)+'?variant='+enc(v.id)
+    offer.replaceChildren(E('div','sub-price',D('small',{},[db.settings.demoCatalog?'قیمت نمونه':'قیمت بسته',v.duration].filter(Boolean).join(' · ')),priceTag(v)),
+      A(['دیدن بسته',I('arrow')],path,'sub-open'))
+   }
+   selectPlan.onchange=update
+   update()
+   actions.append(selectPlan,offer)
+  }else{
+   actions.append(E('p','sub-note','برای اطلاع از قیمت و مدت اشتراک اسپاتیفای، از پشتیبانی بپرس.'),D('a',{href:'https://t.me/vaslkar',class:'sub-open'},'استعلام در تلگرام',I('paperPlane')))
+  }
+  body.replaceChildren(cover,actions)
+ }
+ function choose(g,i){
+  mark(types,i)
+  services.hidden=g.items.length===1
+  services.replaceChildren(...g.items.map((p,j)=>D('button',{type:'button',onclick:()=>show(p,j)},logo(p),D('bdi',{dir:'ltr'},names[p.slug]))))
+  show(g.items[0],0)
+ }
+ groups.forEach((g,i)=>types.append(D('button',{type:'button',onclick:()=>choose(g,i)},I(g.icon),g.label)))
+ choose(groups[0],0)
+ return picker
+}
+function subscriptionHelp(){
+ const questions=[
+  ['برای Apple Music کدام منطقه را انتخاب کنم؟','منطقهٔ بسته باید با کشور حساب اپل شما یکی باشد. پیش از انتخاب بسته، بخش Country/Region حساب را بررسی کنید.'],
+  ['قیمت Spotify Premium را از کجا بگیرم؟','کشور حساب و مدت اشتراک موردنظر را برای پشتیبانی بفرستید تا قیمت و موجودی را بررسی کند. رمز یا کد ورود را ارسال نکنید.'],
+  ['اشتراک ChatGPT شامل اعتبار API هم می‌شود؟','اشتراک برنامه و اعتبار API جدا هستند. برای استفاده از برنامه، بسته‌های پایه را ببینید. برای اتصال نرم‌افزار به API، بخش بسته‌های API را بررسی کنید.'],
+  ['چطور اشتراکم را تمدید کنم؟','نام سرویس، نوع اشتراک و تاریخ پایان آن را برای پشتیبانی بفرستید تا شرایط تمدید روی همان حساب را بررسی کند.']
+ ]
+ return E('section','sub-help',
+  E('div','sub-questions',sect('قبل از خرید اشتراک'),faqRows(questions)),
+  E('div','sub-support',E('span','sub-plane',I('paperPlane')),
+   D('h2',{},'برای خرید یا تمدید سؤال داری؟'),
+   D('p',{},'نام سرویس و کشور حسابت رو بفرست تا راهنمایی‌ات کنیم.'),
+   D('a',{class:'sub-open',href:'https://t.me/vaslkar'},'گفت‌وگو در تلگرام',I('arrow'))))
 }
 function guideCard(a){
  const icon=/سفارش/.test(a.title)?'parcel':/حساب/.test(a.title)?'privacy':/API/i.test(a.title)?'codeGuide':'selectPlan';
@@ -433,28 +469,14 @@ function guideCard(a){
  const published=a.publishedAt?date(a.publishedAt):'—';
  return A([E('span','rim'),E('span','guide-symbol',I(icon)),D('b',{},a.title),D('small',{},fmt(minutes)+' دقیقه مطالعه'+(published==='—'?'':' · '+published)),I('arrow')],articlePath(a),'read-card');
 }
-function trustPanel(){
-    const telegram='https://t.me/vaslkar';
-    const rows=[
-        ['security','اشتراک‌های قانونی','فعال‌سازی روی حساب شخصی شما'],
-        ['bankCard','پرداخت امن','پرداخت از درگاه امن بانکی'],
-        ['refreshPlan','ضمانت تا روز آخر','اگر اشتراک قطع شود، دوباره فعال یا جایگزین می‌شود'],
-        ['paperPlane','پشتیبانی تلگرام',D('a',{href:telegram},'پاسخ‌گویی در ',D('bdi',{dir:'ltr'},'@vaslkar'))]
-    ];
-    return E('section','trust-panel',
-        E('div','trust-intro',D('h2',{},'اشتراک قانونی، خرید مطمئن'),
-            D('p',{},'همهٔ اشتراک‌های SPNAS قانونی‌اند و روی حساب خودتان فعال می‌شوند؛ از انتخاب بسته تا فعال‌سازی کنار شما هستیم.')),
-        D('ul',{},rows.map(([icon,title,detail])=>D('li',{},I(icon),D('div',{},D('strong',{},title),D('div',{},detail))))),
-        E('div','trust-links',A('دیدن همهٔ محصولات','catalog','button primary'),D('a',{class:'button',href:telegram},'پشتیبانی در تلگرام')));
-}
 function storefront(){
     const catalog=displayProducts();
     const items=mainSlugs.map(slug=>catalog.find(p=>p.slug===slug)).filter(Boolean);
-    return [E('div','shelf',showcase(items)),comparison(items), buyingSteps(),serviceGuide(),
+    return [E('div','shelf',showcase(items)),subscriptionPicker(catalog),
         collection('best').length>0 && showcase(collection('best'),'پرفروش‌ها',A('مشاهده همه ←','best','textlink')),
         db.articles.length>0 && E('section','section',sect('راهنمای خرید',null,A('مجله SPNAS ←','blog','textlink')),
-            E('div','guide-list',db.articles.slice(0,4).map(guideCard))),
-        E('section','section home-faq',sect('پرسش‌های متداول',null,A('راهنمای خرید','faq','textlink')),faqRows(FAQs.slice(0,3))),trustPanel()];
+            E('div','guide-list',db.articles.slice(0,4).reverse().map(guideCard))),
+        subscriptionHelp()];
 }
 
 /* Route integration. The gallery is descriptive, not a second catalog. */
