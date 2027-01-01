@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" fill="none">
+<defs>
+<linearGradient id="wing" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#dcfaff"/><stop offset="1" stop-color="#76b6ff"/></linearGradient>
+<linearGradient id="fold" x2="1" y2=".2"><stop stop-color="#1052ca"/><stop offset="1" stop-color="#79ebff"/></linearGradient>
+</defs>
+<path d="M-20 166C92 97 68 210 26 176Q1 148 113 119" stroke="#b3ebff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 8"/>
+<g stroke-linejoin="round" stroke-width="4">
+<path d="M96 110L123 166 202 36Z" fill="url(#fold)" stroke="#67bdff"/>
+<path d="M123 166L125 119 162 134Z" fill="#4776d8" stroke="#78cbff"/>
+<path d="M32 84L204 30 96 112Z" fill="url(#wing)" stroke="#f4fcff"/>
+<path d="M204 30L178 177 122 119Z" fill="url(#wing)" stroke="#ecfcff"/>
+</g>
+<path d="M34 85L200 32 92 65Z" fill="white"/>
+<path d="M38 17Q40 33 54 34Q40 36 38 51Q35 36 21 34Q36 32 38 17M210 117Q212 130 224 132Q212 134 210 147Q208 134 196 132Q208 130 210 117" fill="#fff"/>
+<circle cx="97" cy="33" r="5" fill="#ffe678"/><circle cx="83" cy="176" r="4" fill="#88ecff"/>
+</svg>

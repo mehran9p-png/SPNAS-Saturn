@@ -119,7 +119,23 @@ function shell() {
         cartLink.append(E('span', 'qtybadge', fmt(ct)));
     let account = A(D('span', { class: 'account-label' }, db.user ? db.user.name : 'ورود / ثبت‌نام'), db.user ? 'account' : 'login', 'button secondary', 'user', { 'aria-label': db.user ? 'حساب کاربری' : 'ورود / ثبت‌نام' });
     $('#shell-head').replaceChildren(E('header', 'shellhead', E('div', 'wrap headrow', bMenu, brand(), D('nav', { class: 'headernav', 'aria-label': 'ناوبری اصلی' }, nav.map(([l, r]) => A(l, r))), E('div', 'headtools', btn(E('span', 'wide-label', 'جست‌وجو'), searchDialog, 'secondary search-open', 'search', { 'aria-label': 'جستجوی محصولات' }), iconbtn('تغییر روشنایی', theme==='light'?'moon':'sun', toggleTheme, { class: 'iconbtn theme-toggle' }), account, cartLink)), men, E('div', 'catrail', D('nav', { class: 'wrap rail', 'aria-label': 'دسته‌بندی محصولات' }, A('همه دسته‌ها', 'catalog', '', 'grid'), db.categories.map(c => A(categoryTitle(c), 'catalog?category=' + enc(c.id)))))));
-    $('#shell-foot').replaceChildren(E('div', 'foot', E('div', 'wrap', E('div', 'footgrid', D('div', {}, brand(), D('p', {}, db.settings.description || 'فروشگاه مستقل محصولات و خدمات دیجیتال.')), D('div', {}, D('h3', {}, 'کشف محصولات'), D('nav', {}, A('تمام محصولات', 'catalog'), A('مقالات', 'blog'), A('مقایسه بسته‌ها', 'catalog'))), D('div', {}, D('h3', {}, 'حساب من'), D('nav', {}, A('پروفایل', 'account'), A('سفارش‌ها', 'orders'), A('تیکت‌ها', 'tickets'))), D('div', {}, D('h3', {}, 'راهنمای فروشگاه'), D('nav', {}, A('سوالات متداول', 'faq'), A('تماس و پشتیبانی', 'contact'),telegramLink(), A('درباره ما', 'about'), A('شرایط و حریم خصوصی', 'terms')))), E('div', 'copyright footer-below', D('span', {}, 'تمام حقوق این فروشگاه برای ' + db.settings.brand + ' محفوظ است.'), E('span', 'english', 'SPNAS / DIGITAL STOREFRONT')))));
+    $('#shell-foot').replaceChildren(storeFooter());
+}
+function storeFooter(){
+ const group=(title,links)=>D('nav',{'aria-label':title},D('h3',{},title),links.map(([label,url])=>A(label,url)))
+ const top=D('button',{type:'button',class:'rise',onclick:()=>{
+  document.querySelector('#shell-head a.brand')?.focus({preventScroll:true})
+  window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }},'بالای صفحه',I('arrow'))
+ return E('div','night-foot',E('div','wrap',
+  E('div','night-bar',brand(),top),
+  E('div','night-links',
+   group('فروشگاه',[['همهٔ محصولات','catalog'],['مجله','blog'],['دربارهٔ ما','about']]),
+   group('حساب من',[['پروفایل','account'],['سفارش‌ها','orders'],['تیکت‌ها','tickets']]),
+   group('راهنما',[['پرسش‌ها','faq'],['پشتیبانی','contact'],['شرایط خرید','terms']])),
+  E('div','night-end',D('span',{},'© '+db.settings.brand+' · اشتراک‌های دیجیتال'),
+   D('a',{href:'https://t.me/vaslkar',dir:'ltr'},'@vaslkar',I('paperPlane')))))
+
 }
 
 let identityGeneration=0;
@@ -463,38 +479,47 @@ function subscriptionPicker(products){
  show(services[initial],initial)
  return picker
 }
+paths.clock='M12 4a8 8 0 1 1-7.6 5M4 3v6h6M12 8v5l3 2'
 function subscriptionHelp(){
  const questions=[
-  ['برای Apple Music کدام منطقه را انتخاب کنم؟','منطقهٔ بسته باید با کشور حساب اپل شما یکی باشد. پیش از انتخاب بسته، بخش Country/Region حساب را بررسی کنید.'],
-  ['قیمت Spotify Premium را از کجا بگیرم؟','کشور حساب و مدت اشتراک موردنظر را برای پشتیبانی بفرستید تا قیمت و موجودی را بررسی کند. رمز یا کد ورود را ارسال نکنید.'],
-  ['اشتراک ChatGPT شامل اعتبار API هم می‌شود؟','اشتراک برنامه و اعتبار API جدا هستند. برای استفاده از برنامه، بسته‌های پایه را ببینید. برای اتصال نرم‌افزار به API، بخش بسته‌های API را بررسی کنید.'],
+  ['کدام منطقه برای Apple Music مناسب است؟','منطقهٔ بسته باید با کشور حساب اپل شما یکی باشد. پیش از انتخاب بسته، بخش Country/Region حساب را بررسی کنید.'],
+  ['قیمت اسپاتیفای را چطور بپرسم؟','کشور حساب و مدت اشتراک موردنظر را برای پشتیبانی بفرستید تا قیمت و موجودی را بررسی کند. رمز یا کد ورود را ارسال نکنید.'],
+  ['با خرید ChatGPT اعتبار API هم می‌گیرم؟','اشتراک برنامه و اعتبار API جدا هستند. برای استفاده از برنامه، بسته‌های پایه را ببینید. برای اتصال نرم‌افزار به API، بخش بسته‌های API را بررسی کنید.'],
   ['چطور اشتراکم را تمدید کنم؟','نام سرویس، نوع اشتراک و تاریخ پایان آن را برای پشتیبانی بفرستید تا شرایط تمدید روی همان حساب را بررسی کند.']
  ]
+ const icons=['apple-music','spotify','chatgpt']
+ const list=E('div','question-list',questions.map(([q,a],i)=>{
+  const mark=icons[i]?logo({slug:icons[i]}):I('clock')
+  return D('details',{},D('summary',{},E('span','ask-mark',mark),D('span',{},q),I('down')),D('p',{},a))
+ }))
  return E('section','sub-help',
-  E('div','sub-questions',sect('قبل از خرید اشتراک'),
-   E('div','question-list',questions.map(([q,a])=>D('details',{},
-    D('summary',{},D('span',{},q),I('plus')),D('p',{},a))))),
-  E('div','sub-support',E('span','sub-plane',I('paperPlane')),
-   D('h2',{},'برای خرید یا تمدید سؤال داری؟'),
-   D('p',{},'نام سرویس و کشور حسابت رو بفرست تا راهنمایی‌ات کنیم.'),
-   D('a',{class:'sub-open',href:'https://t.me/vaslkar'},'گفت‌وگو در تلگرام',I('arrow'))))
+  E('div','sub-questions',sect('پیش از خرید',null,A('همهٔ پرسش‌ها','faq','textlink','arrow')),list),
+  E('div','sky-chat',
+   E('div','flight',D('img',{src:'/assets/art/flight.svg',alt:'',width:240,height:200})),
+   E('div','chat-copy',E('span','chat-kind',I('paperPlane'),'پشتیبانی تلگرام'),
+    D('h2',{},'برای انتخاب یا تمدید کمک می‌خوای؟'),
+    D('p',{},'نام سرویس و کشور حسابت رو بفرست تا بستهٔ مناسب رو پیشنهاد بدیم.'),
+    D('a',{class:'chat-go',href:'https://t.me/vaslkar'},'شروع گفت‌وگو',I('arrow')))))
 }
-function guideCard(a){
- const icon=/سفارش/.test(a.title)?'parcel':/حساب/.test(a.title)?'privacy':/API/i.test(a.title)?'codeGuide':'selectPlan';
- const minutes=Math.max(1,Math.ceil(a.body.trim().split(/\s+/).length/200));
- return A([
-  D('img',{src:'/assets/art/guide-'+icon+'.svg',alt:'',loading:'lazy',width:220,height:114}),
-  D('b',{},a.title),
-  E('span','story-meta',fmt(minutes)+' دقیقه مطالعه',I('arrow'))
- ],articlePath(a),'story-card')
-
+function guideCard(a,index){
+ const icon=/سفارش/.test(a.title)?'box':/حساب/.test(a.title)?'security':/API/i.test(a.title)?'developer':'learning'
+ const minutes=Math.max(1,Math.ceil(a.body.trim().split(/\s+/).length/200))
+ if(index===0){
+  const deck=E('span','deck',['gemini','spotify','chatgpt'].map(slug=>
+   E('span','pass-print',logo({slug}),D('bdi',{dir:'ltr'},'SPNAS'),I('spark'))))
+  deck.setAttribute('aria-hidden','true')
+  return A([E('span','lead-copy',E('span','lead-kicker',I('spark'),'راهنمای شروع'),D('b',{},a.title),
+   E('span','read-now','مطالعهٔ راهنما',I('arrow'))),deck],articlePath(a),'lead-story')
+ }
+ return A([E('span','story-glyph '+icon,I(icon)),D('b',{},a.title),
+  E('span','read-time',fmt(minutes)+' دقیقه'),I('arrow')],articlePath(a),'brief-story')
 }
 function storefront(){
     const catalog=displayProducts();
     const items=mainSlugs.map(slug=>catalog.find(p=>p.slug===slug)).filter(Boolean);
     return [E('div','shelf',showcase(items)),subscriptionPicker(catalog),
         collection('best').length>0 && showcase(collection('best'),'پرفروش‌ها',A('مشاهده همه ←','best','textlink')),
-        db.articles.length>0 && E('section','section',sect('راهنمای خرید',null,A('مجله SPNAS ←','blog','textlink')),
+        db.articles.length>0 && E('section','section',sect('راهنمای خرید',null,A('مجله SPNAS','blog','textlink','arrow')),
             E('div','story-grid',db.articles.slice(0,4).reverse().map(guideCard))),
         subscriptionHelp()];
 }
