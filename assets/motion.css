@@ -912,24 +912,17 @@ body .landing .hero.orbit .orbit-links a.group-pill::after{animation:none!import
 .pass-tabs [aria-pressed=true] .pass-icon{outline:2px solid var(--brand);outline-offset:3px;box-shadow:0 0 17px #9964ff80}
 .pass-tabs [aria-pressed=true] .pass-icon .i{display:block;position:absolute;bottom:-3px;right:-3px;width:16px;height:16px;stroke-width:3;padding:2px;border-radius:50%;color:#27152e;background:#f5de4f}
 .pass-panel{
- --aura:#8d6aeb;display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate;
+ display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate;
  overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:23px
 }
-.pass-panel[data-tone=sun]{--aura:#f68d5d}
-.pass-panel[data-tone=mint],.pass-panel[data-tone=green]{--aura:#25cfaa}
-.pass-panel[data-tone=sky],.pass-panel[data-tone=sea]{--aura:#609dfa}
-.pass-panel[data-tone=red],.pass-panel[data-tone=rose]{--aura:#ff5f91}
-.pass-cover{display:flex;align-items:center;justify-content:space-between;position:relative;isolation:isolate;overflow:hidden;
- min-height:120px;padding:16px 20px;gap:8px;
- background:radial-gradient(ellipse at 20% 45%,color-mix(in srgb,var(--aura) 43%,transparent),transparent 56%),linear-gradient(130deg,#272042,#151327)}
-.pass-copy{display:grid;gap:5px;color:#fff;position:relative;z-index:1}
-.pass-copy bdi{font:bold clamp(22px,5.8vw,34px)/1.2 Arial,sans-serif;letter-spacing:-.65px;text-align:right}
+.pass-cover{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+ min-height:clamp(130px,36vw,190px);padding:14px 5% 14px 46%;background:#17152b}
+.pass-copy{display:grid;gap:5px;color:#fff;position:relative;z-index:1;text-shadow:0 1px 5px #100c29}
+.pass-copy bdi{font:bold clamp(21px,5.8vw,34px)/1.2 Arial,sans-serif;letter-spacing:-.65px;text-align:right}
 .pass-copy span{font-size:14px;line-height:1.65;color:#eae3fc}
-.pass-emblem{display:grid;place-items:center;position:relative;flex:none;width:clamp(66px,18vw,82px);aspect-ratio:1;margin-left:6%;
- border-radius:50%;background:linear-gradient(150deg,white,#e8e5fa);box-shadow:inset 0 -4px 5px #25234e36,0 6px 18px #12082850,0 0 35px color-mix(in srgb,var(--aura) 65%,transparent)}
-.pass-emblem:before,.pass-emblem:after{content:"";position:absolute;inset:-20%;border-radius:50%;border:1px solid #ffffff4a;box-shadow:0 0 0 9px #ffffff09,0 0 0 19px #ffffff08;z-index:-1}
-.pass-emblem:after{inset:-1% -70%;transform:rotate(-28deg);border-color:var(--aura);box-shadow:0 0 12px color-mix(in srgb,var(--aura) 37%,transparent)}
-.pass-emblem img.service-logo{width:66%;height:66%;object-fit:contain;border-radius:0;box-shadow:none;background:none;padding:0}
+.pass-emblem{position:absolute;inset:0 auto 0 0;width:65%;pointer-events:none}
+.pass-emblem img.pass-land{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;mask-image:linear-gradient(to right,black 43%,transparent 100%)}
+.pass-emblem img.service-logo{position:absolute;left:33%;top:39%;transform:translate(-50%,-50%);width:31%;height:47%;object-fit:contain;border-radius:0;box-shadow:none;background:none;padding:0;filter:brightness(0) invert(1) drop-shadow(0 4px 8px #16092666)}
 .pass-rows{display:grid;align-content:center;gap:10px;padding:12px;min-width:0}
 .pass-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .pass-row{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:12px;
@@ -975,20 +968,23 @@ body .landing .hero.orbit .orbit-links a.group-pill::after{animation:none!import
 }
 @media(min-width:740px){
  .pass-panel{grid-template-columns:1fr 1.4fr}
- .pass-cover{min-height:204px}
+ .pass-cover{min-height:262px;align-items:flex-end;justify-content:center;padding:182px 12px 18px}
+ .pass-copy,.pass-copy bdi{text-align:center}
+ .pass-emblem{width:100%;height:calc(100% - 60px)}
+ .pass-emblem img.pass-land{mask-image:linear-gradient(black 68%,transparent)}
+ .pass-emblem img.service-logo{left:50%;width:26%;height:42%}
  .story-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
  .pass-tabs bdi{display:inline;font-size:13px;font-weight:700}
  .pass-tabs button{flex-direction:column}
  .pass-tabs [aria-pressed=true] bdi{color:var(--brand)}
  .pass-rows{padding:20px}
  .story-card b,.plan-line{font-size:16px}
- .pass-emblem{margin-left:10%}
+
 }
 @media(min-width:1100px){
  .pass-tabs button{flex-direction:row}
  .pass-tabs{padding:14px 6px;background:var(--panel);border-radius:20px;border:1px solid var(--line)}
- .pass-cover{padding:34px}
- .pass-emblem{width:106px}
+
 }
 @media(prefers-reduced-motion:no-preference){
  .question-list .i,.story-card,.pass-row{transition:transform .2s,border-color .2s}
