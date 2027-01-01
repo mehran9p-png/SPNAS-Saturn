@@ -169,13 +169,13 @@ function telegramLink(){
 }
 function shell() {
     let nav = [['فروشگاه', 'catalog'], ['تخفیف‌ها','sale'],['پرفروش‌ها','best'],['مجله', 'blog'], ['راهنما', 'faq'], ['تماس', 'contact']].filter(([,key])=>!['best','sale'].includes(key)||collection(key).length);
-    let men = E('nav', 'mobile-nav wrap', nav.map(([l, r]) => A(l, r)), A('سفارش‌های من', 'orders'), A('پشتیبانی', 'tickets'), btn('تغییر روشنایی', toggleTheme, 'secondary mobile-theme', theme==='light'?'moon':'sun'));
+    let men = E('nav', 'mobile-nav wrap', nav.map(([l, r]) => A(l, r)), !previewOnly&&A('سفارش‌های من', 'orders'), A('پشتیبانی', previewOnly?'contact':'tickets'), btn('تغییر روشنایی', toggleTheme, 'secondary mobile-theme', theme==='light'?'moon':'sun'));
     men.id = 'mobile-menu';
     let bMenu = iconbtn('منوی اصلی', 'menu', () => { let on = men.classList.toggle('open'); bMenu.setAttribute('aria-expanded', String(on)); }, { class: 'iconbtn mobile-controls', 'aria-controls': 'mobile-menu', 'aria-expanded': 'false' });
     let ct = cart.reduce((n, x) => n + x.quantity, 0), cartLink = A('', 'cart', 'iconbtn', 'cart', { 'aria-label': 'سبد خرید، ' + fmt(ct) + ' عدد', 'data-testid': 'cart-link' });
     if (ct)
         cartLink.append(E('span', 'qtybadge', fmt(ct)));
-    let account = A(D('span', { class: 'account-label' }, db.user ? db.user.name : previewOnly?'حساب من':'ورود / ثبت‌نام'), 'account', 'button secondary', 'user', { 'aria-label': db.user ? 'حساب کاربری' : 'ورود / ثبت‌نام' });
+    let account = A(D('span', { class: 'account-label' }, db.user ? db.user.name : previewOnly?'حساب من':'ورود / ثبت‌نام'), 'account', 'button secondary', 'user', { 'aria-label': db.user || previewOnly ? 'حساب کاربری' : 'ورود / ثبت‌نام' });
     $('#shell-head').replaceChildren(E('header', 'shellhead', E('div', 'wrap headrow', bMenu, brand(), D('nav', { class: 'headernav', 'aria-label': 'ناوبری اصلی' }, nav.map(([l, r]) => A(l, r))), E('div', 'headtools', btn(E('span', 'wide-label', 'جست‌وجو'), searchDialog, 'secondary search-open', 'search', { 'aria-label': 'جستجوی محصولات' }), iconbtn('تغییر روشنایی', theme==='light'?'moon':'sun', toggleTheme, { class: 'iconbtn theme-toggle' }), account, cartLink)), men, E('div', 'catrail', D('nav', { class: 'wrap rail', 'aria-label': 'دسته‌بندی محصولات' }, A('همه دسته‌ها', 'catalog', '', 'grid'), db.categories.map(c => A(categoryTitle(c), 'catalog?category=' + enc(c.id)))))));
     $('#shell-foot').replaceChildren(storeFooter());
     mobileBar()
@@ -190,7 +190,7 @@ function storeFooter(){
   E('div','night-bar',brand(),top),
   E('div','night-links',
    group('فروشگاه',[['همهٔ محصولات','catalog'],['مجله','blog'],['دربارهٔ ما','about'],['انتخاب هوشمند','finder']]),
-   group('حساب من',[['داشبورد','account'],['سفارش‌ها','orders'],['تیکت‌ها','tickets']]),
+   group('حساب من',[['داشبورد','account'],...(previewOnly?[['سبد خرید','cart'],['انتخاب اشتراک','finder']]:[['سفارش‌ها','orders'],['تیکت‌ها','tickets']])]),
    group('راهنما',[['پرسش‌ها','faq'],['پشتیبانی','contact'],['شرایط خرید','terms']])),
   E('div','night-end',D('span',{},'© '+db.settings.brand+' · اشتراک‌های دیجیتال'),
    D('a',{href:'https://t.me/vaslkar',dir:'ltr'},'@vaslkar',I('paperPlane')))))
@@ -302,6 +302,7 @@ function priceTag(v) {
     return E('span','marked-price',D('del',{},fmt(v.listPrice)),money(v.price));
 }
 function startingPlan(p) {
+    if(p.offer)return p.offer;
     const variants=visibleVariants(p);
     const plans = p.slug==='chatgpt' && variants.some(v=>v.group==='بسته‌های پایه')
         ? variants.filter(v=>v.group==='بسته‌های پایه') : variants;
@@ -378,7 +379,7 @@ function productVisual(p){
 function productCard(p) {
     const target=p.offer || startingPlan(p);
     const inquiry=!target && p.sample;
-    const href = inquiry ? '#/contact' : p.offer ? '#/'+productPath(p)+'?variant='+enc(target.id) : '#/'+productPath(p);
+    const href = p.offer ? '#/'+productPath(p)+'?variant='+enc(target.id) : '#/'+productPath(p);
     return edgeLight(D('a',{class:'itemcard product-tile',href,'data-shape':p.slug,'data-testid':'product-card'},
         E('div','cardimage',productVisual(p),E('span','plan-count',inquiry?'استعلام':fmt(visibleVariants(p).length)+' بسته')),
         E('div','cardinfo',D('h3',{},p.name),E('span','purpose',p.offer?.name || brandOf(p)?.[1] || catName(p)),E('span','details-line',target?[target.duration,target.group].filter(Boolean).join(' · '):inquiry?.label)),
@@ -406,9 +407,13 @@ function planDetails(v) {
     return E('div','facts', db.settings.demoCatalog && hint('مشخصات و قیمت‌ها نمونه‌اند.'),
         facts.filter(([,value])=>value?.trim()).map(([key,val])=>E('div','fact',D('span',{},key),D('b',{},val))),
         facts.some(([,value])=>!value?.trim())&&hint('برای مشخصات اعلام‌نشده، پیش از خرید از پشتیبانی بپرسید.'),
-        A('پرسش از پشتیبانی','tickets','textlink','ticket'));
+        A('پرسش از پشتیبانی',previewOnly?'contact':'tickets','textlink','ticket'));
 }
-function articleCard(a) { return D('a', { class: 'itemcard', href: '#/article/' + enc(a.slug) }, E('div', 'cardimage', img(a.cover, a.slug, 'art')), E('div', 'cardinfo', D('small', {}, 'مجله / راهنما'), D('h3', {}, a.title), D('p', {}, a.summary)), E('div', 'cardfoot', D('small', {}, 'خواندن مطلب'), I('arrow'))); }
+function articleImage(a){
+    const art={'choose-plan':'selectPlan','api-vs-subscription':'codeGuide','safe-digital-purchase':'privacy','order-tracking':'parcel'};
+    return a.cover||(Object.hasOwn(art,a.slug)?'/assets/art/guide-'+art[a.slug]+'.svg':'');
+}
+function articleCard(a) { return D('a', { class: 'itemcard', href: '#/article/' + enc(a.slug) }, E('div', 'cardimage', img(articleImage(a), a.slug, 'art')), E('div', 'cardinfo', D('small', {}, 'مجله / راهنما'), D('h3', {}, a.title), D('p', {}, a.summary)), E('div', 'cardfoot', D('small', {}, 'خواندن مطلب'), I('arrow'))); }
 function showcase(products, title, action) {
     if (!products.length) return empty('هنوز محصولی منتشر نشده است.');
     const strip = E('div', 'offer-strip', products.map(productCard));
@@ -513,7 +518,7 @@ function subscriptionPicker(products){
   if(!plans.length){
    const contact='https://t.me/vaslkar'
    if(p.sample)rows.append(E('div','pass-grid',
-    D('a',{class:'pass-row quote-row',href:contact},
+    D('a',{class:'pass-row quote-row',href:'#/'+productPath(p)},
      E('span','plan-line',D('bdi',{},'Premium · '+p.sample.label),I('arrow')),money(p.sample.price))))
    rows.append(D('a',{class:'pass-foot pass-link',href:contact},'قیمت نمونه',E('span','pass-all',I('paperPlane'),'استعلام در تلگرام',I('arrow'))))
   }else{
@@ -770,7 +775,7 @@ function dashboard(){
     A(['انتخاب هوشمند',D('small',{},'پیدا کردن اشتراک')],'finder','finder-sum','wand')),
   E('div','desk-grid',saved,
     member?[recent,support]:E('section','desk-block',sect('سفارش‌ها و پشتیبانی'),hint(previewOnly?'سفارش و تیکت واقعی فقط در نسخهٔ سروردار در دسترس است.':'برای دیدن سفارش‌ها و تیکت‌ها وارد حساب شو.'),A('ارتباط با پشتیبانی','contact','textlink','arrow')),
-    suggestions.length>0&&E('section','desk-block',sect('آخرین پیشنهادها',null,A('انتخاب دوباره','finder','textlink')),suggestions.map(x=>planLink(x))),
+    suggestions.length>0&&E('section','desk-block',sect('آخرین پیشنهادها',null,A('انتخاب دوباره','finder','textlink')),suggestions.map(x=>planLink(x,null,refreshSaved))),
     member?.role==='admin'&&A('مدیریت فروشگاه','admin','button secondary')))
 }
 
@@ -999,14 +1004,26 @@ function home() {
                 A(title,'catalog?category='+enc(id==='ai'&&ai?ai.id:'set-'+id),'group-pill '+id,icon)))),rails),suggestions,
         storefront());
 }
+function offerFor(p,terms){
+    const base=norm([p.name,p.description,catName(p),...(brandOf(p)?.[2]||[])].join(' '));
+    if(terms.every(t=>base.includes(t)))return p;
+    const variants=visibleVariants(p).filter(v=>{
+        const text=norm([v.name,v.group,v.duration].join(' '));
+        return terms.every(t=>base.includes(t)||text.includes(t));
+    });
+    const exact=variants.find(v=>norm(v.name)===terms.join(' '));
+    return {...p,variants,offer:exact||startingPlan({...p,variants})};
+}
 const searchIndex=new WeakMap();
 function matchesProduct(p, query) {
     const terms=Array.isArray(query)?query:norm(query).split(/\s+/);
     let content=searchIndex.get(p);
-    if(content===undefined){content=norm([p.name,p.description,catName(p),...(brandOf(p)?.[2]||[]),...visibleVariants(p).map(v=>v.name)].join(' '));searchIndex.set(p,content)}
-    return terms.every(term=>content.includes(term));
+    if(content===undefined){content=norm([p.name,p.description,catName(p),...(brandOf(p)?.[2]||[]),...visibleVariants(p).flatMap(v=>[v.name,v.group,v.duration])].join(' '));searchIndex.set(p,content)}
+    if(!terms.every(term=>content.includes(term)))return false;
+    const match=offerFor(p,terms);
+    return match===p || !!match.offer;
 }
-function norm(s) { return String(s || '').trim().normalize('NFKC').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/چت[‌ ]?جی[‌ ]?پی[‌ ]?تی/g,'chatgpt').replace(/جمینای|جمنای/g,'gemini').replace(/کلاد|کلود/g,'claude').replace(/(?:ا|آ)پل[‌ ]?م(?:یو|و)زیک/g,'apple music').replace(/یو[‌ ]?تیوب/g,'youtube').replace(/ا?سپاتی[‌ ]?فای/g,'spotify').replace(/پریمیوم/g,'premium').replace(/پرپلکسیتی/g,'perplexity').toLowerCase(); }
+function norm(s) { return String(s || '').trim().normalize('NFKC').replace(/‌/g,' ').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/چت[‌ ]?جی[‌ ]?پی[‌ ]?تی/g,'chatgpt').replace(/جمینای|جمنای/g,'gemini').replace(/کلاد|کلود/g,'claude').replace(/(?:ا|آ)پل[‌ ]?م(?:یو|و)زیک/g,'apple music').replace(/یو[‌ ]?تیوب/g,'youtube').replace(/ا?سپاتی[‌ ]?فای/g,'spotify').replace(/پریمیوم/g,'premium').replace(/پرپلکسیتی/g,'perplexity').toLowerCase(); }
 // Only rank the existing products when the indexed search has no match.
 function nearby(items,terms){
  const pairs=s=>new Set([...s].slice(1).map((c,i)=>s[i]+c));
@@ -1031,8 +1048,8 @@ function bindSearch(q,results,hero){
   const terms=norm(q.value).split(/\s+/);
   const found=items.filter(p=>matchesProduct(p,terms)).slice(0,7);
   const links=(found.length?found:nearby(items,terms)).map(p=>{
-   const plan=startingPlan(p);
-   return A([D('span',{},D('b',{},p.name),D('small',{},groupName(p))),plan?money(plan.price):p.sample?E('span','sample-quote','نمونه ',money(p.sample.price)):'تماس بگیرید'],plan?productPath(p):'contact','suggestion');
+   const offer=offerFor(p,terms).offer,plan=offer||startingPlan(p);
+   return A([D('span',{},D('b',{},p.name),D('small',{},offer?.name||groupName(p))),plan?money(plan.price):p.sample?E('span','sample-quote','نمونه ',money(p.sample.price)):'تماس بگیرید'],productPath(p)+(offer?'?variant='+enc(offer.id):''),'suggestion');
   });
   if(!found.length||!hero)links.push(A(found.length?'همه نتایج':'همه محصولات',found.length?'catalog?q='+enc(q.value):'catalog','suggestion'));
   links.forEach((a,i)=>a.id=results.id+'-'+i);
@@ -1080,7 +1097,7 @@ function searchDialog(){
 }
 function catalog(pr) {
     const ai = db.categories.find(c => c.slug === 'ai' && String(c.id) === pr.get('category'));
-    if (ai && !pr.get('q') && !pr.get('sort') && !pr.get('filter')) {
+    if (ai && pr.get('view')!=='list' && !pr.get('q') && !pr.get('sort') && !pr.get('filter')) {
         const items = db.products.filter(p => String(p.categoryId) === String(ai.id));
         const plans = items.flatMap(p => visibleVariants(p).map(v => ({p,v})));
         const q = input('q',{type:'search',placeholder:'جستجوی سرویس یا بسته، مثلاً Plus', 'aria-label':'جستجو در بسته‌ها'});
@@ -1136,7 +1153,7 @@ function catalog(pr) {
  const source=displayProducts();
  const filters=[
     ['all','همه',()=>true],
-    ['month','ماهانه',v=>/^(?:1|یک) ماه(?:ه)?$/.test(norm(v.duration))],
+    ['month','ماهانه',v=>/(?:^| )(?:1 ماهه?|یک ماهه?|ماهانه)(?: |$)/.test(norm(v.duration||v.name))],
     ['year','سالانه',v=>/^(?:(?:1|یک) سال(?:ه)?|12 ماه(?:ه)?)$/.test(norm(v.duration))],
     ['instant','تحویل فوری',v=>/^(تحویل )?فوری$/.test(norm(v.delivery))],
     ['sale','تخفیف‌دار',discounted]
@@ -1151,10 +1168,10 @@ function catalog(pr) {
    const set=realGroups.find(g=>'set-'+g[0]===cat.value);
    const title=cat.closest('.catalog-view')?.querySelector('h1');
    if(title)title.textContent=cat.value?cat.selectedOptions[0].textContent:'محصولات فروشگاه';
-   let arr=source.filter(p=>(set?set[3].includes(p.slug):!cat.value||String(p.categoryId)===cat.value)&&matchesProduct(p,terms));
+   let arr=source.filter(p=>(set?set[3].includes(p.slug):!cat.value||String(p.categoryId)===cat.value)&&matchesProduct(p,terms)).map(p=>offerFor(p,terms));
    if(filter[0]!=='all')arr=arr.flatMap(p=>{
      const variants=visibleVariants(p).filter(filter[2]);
-     return variants.length?[{...p,variants,offer:startingPlan({...p,variants})}]:[];
+     return variants.length?[{...p,variants,offer:startingPlan({slug:p.slug,variants})}]:[];
    });
    arr.sort((a,b)=>sort.value==='popular'?(a.salesRank||Infinity)-(b.salesRank||Infinity)
      :sort.value==='low'?sPrice(a)-sPrice(b):sort.value==='high'?(startingPlan(b)?.price??b.sample?.price??-1)-(startingPlan(a)?.price??a.sample?.price??-1)
@@ -1175,7 +1192,7 @@ function catalog(pr) {
    if(compare.open)showComparison();
    const params=new URLSearchParams();
    if(q.value)params.set('q',q.value);
-   if(cat.value)params.set('category',cat.value);
+   if(cat.value){params.set('category',cat.value);params.set('view','list')}
    if(sort.value!=='featured')params.set('sort',sort.value);
    if(filter[0]!=='all')params.set('filter',filter[0]);
    history.replaceState(null,'','#/catalog'+(params.size?'?'+params:''));
@@ -1191,17 +1208,26 @@ const FAQs = [['چطور بسته مناسب را انتخاب کنم؟', 'در 
 /* Product configuration, detail, comparison and moderated reviews */
 function viewProduct(slug) {
     let p = findProduct(slug);
+    if (!p) {
+        const sample=displayProducts().find(x=>x.slug===slug && x.sample);
+        if(sample) return E('div','product-page inquiry-page',
+            crumbs(['محصولات','catalog'],sample.name),
+            E('section','spotlight',E('div','spotcopy',tag(catName(sample)),D('h1',{},sample.name),
+                D('p',{},sample.sample.label)),productVisual(sample)),
+            E('section','panel section stack',D('h2',{},'قیمت نمونه ',money(sample.sample.price)),
+                D('p',{},'برای بررسی موجودی و قیمت روز، نام سرویس و کشور حساب را برای پشتیبانی بفرستید.'),
+                E('div','actions',telegramLink(),A('بازگشت به محصولات','catalog','textlink','arrow'))));
+    }
     if (!p)
         return notFound();
     let all = visibleVariants(p), groups = [...new Set(all.map(v => v.group || 'بسته‌ها'))], group = groups[0] || '', sel = null, query = '', mode = 'about', rows = E('div', 'plans'), groupBar = D('div', { class: 'segmented', 'aria-label': 'نوع بسته' }), summary = E('aside', 'stickybox stack'), vsearch = input('variantSearch', { type: 'search', placeholder: 'جستجو در همین گروه', 'aria-label': 'جستجو در بسته‌ها', 'data-testid': 'variant-search' }), content = E('div', 'panel'), contentNav = E('nav', 'segmented'), reviewsVer = 0, reviewOffset = 0;
     const requested = route().query.get('variant');
-    const dock=E('div','buy-dock');
     const saveSlot=E('div','save-slot');
-    const jump = btn('بررسی و خرید',()=>{
+    const jump = btn('خلاصهٔ انتخاب',()=>{
         summary.tabIndex=-1;
         summary.focus({preventScroll:true});
         summary.scrollIntoView({block:'start'});
-    },'primary jump-summary','bag');
+    },'chip summary-link','down',{'aria-label':'رفتن به خلاصه انتخاب'});
     if (all.length) {
         sel = all.find(v => String(v.id) === requested) || startingPlan(p);
         if (sel) group = sel.group || 'بسته‌ها';
@@ -1215,19 +1241,10 @@ function viewProduct(slug) {
             history.replaceState(history.state,'','#/'+productPath(p)+'?'+params);
         }
         firstSummary=false;
-        jump.remove();
-        dock.replaceChildren();
-        if(sel)dock.append(E('div','dock-choice',D('bdi',{},sel.name),money(sel.price)),
-            btn('افزودن به سبد',e=>addCart(sel.id,e.currentTarget),'primary','bag'));
-        dock.hidden=!sel;
+        jump.disabled=!sel;
         saveSlot.replaceChildren(...(sel?[saveButton(sel.id)]:[]));
-        if (sel) {
-            jump.replaceChildren('خلاصهٔ انتخاب',I('down'));
-            const checked = rows.querySelector('input:checked');
-            checked?.closest('.plan').append(jump);
-        }
         summary.replaceChildren(E('span', 'eyebrow', 'خلاصه انتخاب'), D('h3', {}, sel ? sel.name : 'بسته‌ای انتخاب نشده'), D('div', { class: 'summary-row' }, E('span', 'muted', db.settings.demoCatalog ? 'قیمت نمونه' : 'قیمت'), E('span', 'price-big', sel ? priceTag(sel) : '—')), ...[sel && monthlyCost(sel),sel && planDetails(sel)].filter(Boolean),
-        E('div','order-hint','پرداخت ← پیگیری سفارش ← تحویل در پنل'),
+        E('div','order-hint',previewOnly?'در این نسخه پرداخت آنلاین غیرفعال است.':'پرداخت ← پیگیری سفارش ← تحویل در پنل'),
         A('شرایط ضمانت و بازگشت وجه','terms','textlink'), btn('افزودن به سبد', e => { if (sel)
         addCart(sel.id,e.currentTarget); }, 'primary', 'bag', { 'data-testid': 'add-to-cart', disabled: !sel }), A('مشاهده سبد خرید', 'cart', 'button secondary'), D('hr', { class: 'rule' }), hint('رمز حساب، کد ورود و اطلاعات نشست سرویس‌های دیگر درخواست نمی‌شود.')); }
     function renderPlans() { let vs = visible(); if (!vs.some(v => String(v.id) === String(sel?.id)))
@@ -1246,7 +1263,7 @@ function viewProduct(slug) {
         let seq = ++reviewsVer;
         contentNav.replaceChildren(...[['about', 'درباره محصول'], ['compare', 'مقایسه بسته‌ها'], ['faq', 'سوالات متداول'], ['reviews', 'دیدگاه‌ها']].map(([m, t]) => btn(t, () => { mode = m; lower(); [...contentNav.children].find(x => x.textContent === t)?.focus(); }, 'chip ' + (m === mode ? 'active' : ''), null, { 'aria-pressed': m === mode ? 'true' : 'false' })));
         if (mode === 'about') {
-            content.replaceChildren(D('h2', {}, 'درباره ' + p.name), E('p', 'prose', p.description), info('قبل از انتخاب، شرایط و جزئیات بسته را بخوانید. سفارش و ارتباط با پشتیبانی از همین فروشگاه انجام می‌شود.'));
+            content.replaceChildren(D('h2', {}, 'درباره ' + p.name), E('p', 'prose', p.description), info(previewOnly?'پیش از خرید، مدت اعتبار، منطقهٔ حساب و شرایط تحویل را با پشتیبانی بررسی کنید.':'قبل از انتخاب، شرایط و جزئیات بسته را بخوانید. سفارش و ارتباط با پشتیبانی از همین فروشگاه انجام می‌شود.'));
             return;
         }
         if (mode === 'compare') {
@@ -1263,7 +1280,7 @@ function viewProduct(slug) {
             return;
         }
         if (mode === 'faq') {
-            content.replaceChildren(D('h2', {}, 'پرسش‌های متداول'), faqRows([...all.filter(v => v.faq).map(v => [v.name, v.faq]), ...FAQs]));
+            content.replaceChildren(D('h2', {}, 'پرسش‌های متداول'), faqRows([...all.filter((v,i)=>v.faq && all.findIndex(x=>x.faq===v.faq)===i).map(v=>[all.some(x=>x!==v&&x.faq===v.faq)?'پیگیری بسته‌ها':v.name,v.faq]), ...FAQs]));
             return;
         }
         content.replaceChildren(loading());
@@ -1277,7 +1294,7 @@ function viewProduct(slug) {
                 form = wireForm(f, async (d) => { await request('products/' + enc(p.id) + '/reviews', 'POST', { rating: Number(d.rating), body: d.body }); f.reset(); toast('دیدگاه برای بررسی ارسال شد.'); });
             }
             else
-                form = btn('ورود برای ثبت دیدگاه', () => { backTo = currentPath(); go('login'); }, 'secondary');
+                form = previewOnly?hint('ثبت دیدگاه در نسخهٔ نمایشی فعال نیست.'):btn('ورود برای ثبت دیدگاه', () => { backTo = currentPath(); go('login'); }, 'secondary');
             content.replaceChildren(D('h2', {}, 'دیدگاه‌های تأییدشده'), data.reviews?.length ? E('div', 'list', data.reviews.map(r => E('div', 'linecard', E('b', 'stars', '★'.repeat(Math.max(0, Math.min(5, r.rating)))), E('p', 'prose', r.body)))) : hint('هنوز دیدگاهی منتشر نشده است.'), E('div','actions',
                 reviewOffset > 0 && btn('دیدگاه‌های جدیدتر',()=>{reviewOffset-=100;lower();}),
                 data.hasMore && btn('دیدگاه‌های قدیمی‌تر',()=>{reviewOffset+=100;lower();})), form);
@@ -1289,7 +1306,7 @@ function viewProduct(slug) {
     }
     lower();
     let others = db.products.filter(i => i.id !== p.id && i.categoryId === p.categoryId).slice(0, 4);
-    return D('div', {class:'product-page product-'+p.slug}, dock, crumbs(['محصولات', 'catalog'], p.name), E('section', 'spotlight', E('div', 'spotcopy', tag(catName(p)), D('h1', {}, p.name), D('p', {}, p.description), E('div', 'chips', tag(fmt(all.length) + ' بسته'), A('راهنمای انتخاب','finder','textlink','wand'))), productVisual(p)), E('div', 'twocol section product-layout'+(requested?' direct-plan':''), E('div', 'panel', sect('انتخاب بسته', null,saveSlot), groups.length>1&&groupBar, all.length>4&&field('فیلتر نام بسته', vsearch), E('div', 'top-space', rows)), summary), E('section', 'section', contentNav, content), others.length > 0 && E('section', 'section', sect('محصولات مرتبط'), E('div', 'cards', others.map(productCard))));
+    return D('div', {class:'product-page product-'+p.slug}, crumbs(['محصولات', 'catalog'], p.name), E('section', 'spotlight', E('div', 'spotcopy', tag(catName(p)), D('h1', {}, p.name), D('p', {}, p.description), E('div', 'chips', tag(fmt(all.length) + ' بسته'), A('راهنمای انتخاب','finder','textlink','wand'))), productVisual(p)), E('div', 'twocol section product-layout'+(requested?' direct-plan':''), E('div', 'panel', sect('انتخاب بسته', null,saveSlot), groups.length>1&&groupBar, all.length>4&&field('فیلتر نام بسته', vsearch), all.length>4&&jump,E('div', 'top-space', rows)), summary), E('section', 'section', contentNav, content), others.length > 0 && E('section', 'section', sect('محصولات مرتبط'), E('div', 'cards', others.map(productCard))));
 }
 
 /* Local cart, price confirmation and idempotent checkout */
@@ -1443,7 +1460,7 @@ function cartPage() {
     finally {
         checkoutBusy = false;
     } });
-    return D('div', {}, crumbs('سبد خرید'), head('سبد / CART', 'سبد خرید', 'بسته‌ها و تعداد را بررسی کنید؛ قیمت نهایی روی سرور محاسبه می‌شود.'), lines.length ? E('div', 'twocol', E('div', 'panel stack', lines.map(r => { let it = r.found; return E('div', 'linecard', E('div', 'row', it && E('div','thumb',artwork(it.p)), E('div', 'flex1', it ? A(it.p.name, productPath(it.p)+'?variant='+it.v.id, 'textlink') : tag('دیگر قابل سفارش نیست'), D('h3', {}, it?.v.name || 'بسته حذف‌شده'), it && hint([it.v.accessType,it.v.duration,it.v.delivery,it.v.warranty].filter(Boolean).join(' · ')),it && E('div','unit-cost','قیمت واحد ',priceTag(it.v))), iconbtn('حذف بسته', 'trash', () => setQty(r.variantId, 0), { class: 'iconbtn danger' })), E('div', 'spread top-space', E('div', 'qty', iconbtn('افزایش تعداد', 'plus', () => setQty(r.variantId, r.quantity + 1), { disabled: r.quantity >= 20 || !it, 'data-testid': 'qty-plus', 'data-qty-focus': 'plus-' + r.variantId }), D('bdi', {}, fmt(r.quantity)), iconbtn('کاهش تعداد', 'minus', () => setQty(r.variantId, r.quantity - 1), { disabled: r.quantity <= 1, 'data-qty-focus': 'minus-' + r.variantId })), it ? money(it.v.price * r.quantity) : '—')); })), form) : empty('سبد خرید شما هنوز خالی است.', A('انتخاب محصول', 'catalog', 'button primary', 'bag')));
+    return D('div', {}, crumbs('سبد خرید'), head('سبد / CART', 'سبد خرید', previewOnly?'قیمت‌ها نمونه هستند. امکان پرداخت آنلاین وجود ندارد.':'بسته‌ها و تعداد را بررسی کنید؛ قیمت نهایی روی سرور محاسبه می‌شود.'), lines.length ? E('div', 'twocol', E('div', 'panel stack', lines.map(r => { let it = r.found; return E('div', 'linecard', E('div', 'row', it && E('div','thumb',artwork(it.p)), E('div', 'flex1', it ? A(it.p.name, productPath(it.p)+'?variant='+it.v.id, 'textlink') : tag('دیگر قابل سفارش نیست'), D('h3', {}, it?.v.name || 'بسته حذف‌شده'), it && hint([it.v.accessType,it.v.duration,it.v.delivery,it.v.warranty].filter(Boolean).join(' · ')),it && E('div','unit-cost','قیمت واحد ',priceTag(it.v))), iconbtn('حذف بسته', 'trash', () => setQty(r.variantId, 0), { class: 'iconbtn danger' })), E('div', 'spread top-space', E('div', 'qty', iconbtn('افزایش تعداد', 'plus', () => setQty(r.variantId, r.quantity + 1), { disabled: r.quantity >= 20 || !it, 'data-testid': 'qty-plus', 'data-qty-focus': 'plus-' + r.variantId }), D('bdi', {}, fmt(r.quantity)), iconbtn('کاهش تعداد', 'minus', () => setQty(r.variantId, r.quantity - 1), { disabled: r.quantity <= 1, 'data-qty-focus': 'minus-' + r.variantId })), it ? money(it.v.price * r.quantity) : '—')); })), previewOnly?E('aside','stickybox stack',D('h2',{},'جمع سبد خرید'),missing?hint('بسته‌های ناموجود را حذف کنید.'):E('div','price-big',money(total)),A('استعلام قیمت و موجودی','contact','button primary','ticket'),A('ادامهٔ انتخاب','catalog','textlink','arrow')):form) : empty('سبد خرید شما هنوز خالی است.', A('انتخاب محصول', 'catalog', 'button primary', 'bag')));
 }
 
 /* Store-owned authentication and account profile */
@@ -1546,8 +1563,8 @@ catch (e) {
 } }, 'secondary'))); }
 function blog() { return D('div', {}, crumbs('مجله'), head('یادداشت‌ها / JOURNAL', 'مجلهٔ فروشگاه', 'راهنمای انتخاب و استفاده از خدمات دیجیتال.'), db.articles.length ? E('div', 'cards', db.articles.map(articleCard)) : empty('هنوز مطلبی منتشر نشده است.')); }
 function article(slug) { let a = db.articles.find(x => x.slug === slug); if (!a)
-    return notFound(); return D('article', {}, crumbs(['مجله', 'blog'], a.title), E('div', 'spotlight', E('div', 'spotcopy', tag('مجله'), D('h1', {}, a.title), D('p', {}, a.summary)), img(a.cover, a.slug, 'art')), E('div', 'panel section', E('div', 'prose', a.body)), E('div', 'actions top-space', A('بازگشت به مجله', 'blog', 'button secondary'))); }
-function staticPage(r) { let s = db.settings; let values = { faq: ['راهنمای خرید', faqRows(FAQs)], about: ['درباره ' + s.brand, E('p', 'prose', s.about || s.description)], terms: ['شرایط فروش و حریم خصوصی', D('div', {}, D('h2', {}, 'ضمانت و بازگشت وجه'),D('p',{},'شرایط هر بسته در خلاصه انتخاب و رسید سفارش درج می‌شود. اگر شرایط مشخص نشده، پیش از سفارش از پشتیبانی بپرسید.'),A('ثبت درخواست پشتیبانی','tickets','textlink'),D('hr',{class:'rule'}),D('h2', {}, 'شرایط استفاده'), E('p', 'prose', s.terms || 'شرایط فروش هنوز منتشر نشده است.'), D('hr', { class: 'rule' }), D('h2', {}, 'حریم خصوصی'), E('p', 'prose', s.privacy || 'سیاست حریم خصوصی هنوز منتشر نشده است.'))], contact: ['تماس و پشتیبانی', D('div', { class: 'stack' }, D('p', {}, 'برای پیگیری سفارش، از حساب خود تیکت ثبت کنید تا مکالمه در همان پرونده باقی بماند.'), E('div','row',D('span',{},'تلگرام'),telegramLink()), A('ورود به تیکت‌ها', 'tickets', 'button primary', 'ticket'), s.supportEmail && D('p', {}, 'ایمیل پشتیبانی: ', D('bdi', {}, s.supportEmail)), s.supportPhone && D('p', {}, 'شماره تماس: ', D('bdi', {}, s.supportPhone)), hint('رمز، کد ورود، اطلاعات نشست و کلید API را در پیام‌ها نفرستید.'))] }; let [name, body] = values[r]; return D('div', {}, crumbs(name), head('فروشگاه / GUIDE', name), E('div', 'panel', body)); }
+    return notFound(); return D('article', {}, crumbs(['مجله', 'blog'], a.title), E('div', 'spotlight', E('div', 'spotcopy', tag('مجله'), D('h1', {}, a.title), D('p', {}, a.summary)), img(articleImage(a), a.slug, 'art')), E('div', 'panel section', E('div', 'prose', a.body)), E('div', 'actions top-space', A('بازگشت به مجله', 'blog', 'button secondary'))); }
+function staticPage(r) { let s = db.settings; let values = { faq: ['راهنمای خرید', faqRows(FAQs)], about: ['درباره ' + s.brand, E('p', 'prose', s.about || s.description)], terms: ['شرایط فروش و حریم خصوصی', D('div', {}, D('h2', {}, 'ضمانت و بازگشت وجه'),D('p',{},'شرایط هر بسته در خلاصه انتخاب و رسید سفارش درج می‌شود. اگر شرایط مشخص نشده، پیش از سفارش از پشتیبانی بپرسید.'),A('ثبت درخواست پشتیبانی',previewOnly?'contact':'tickets','textlink'),D('hr',{class:'rule'}),D('h2', {}, 'شرایط استفاده'), E('p', 'prose', s.terms || 'شرایط فروش هنوز منتشر نشده است.'), D('hr', { class: 'rule' }), D('h2', {}, 'حریم خصوصی'), E('p', 'prose', s.privacy || 'سیاست حریم خصوصی هنوز منتشر نشده است.'))], contact: ['تماس و پشتیبانی', D('div', { class: 'stack' }, D('p', {}, previewOnly?'برای راهنمایی خرید و تمدید، نام سرویس و کشور حساب را در تلگرام بفرستید.':'برای پیگیری سفارش، از حساب خود تیکت ثبت کنید تا مکالمه در همان پرونده باقی بماند.'), E('div','row',D('span',{},'تلگرام'),telegramLink()), !previewOnly&&A('ورود به تیکت‌ها', 'tickets', 'button primary', 'ticket'), s.supportEmail && D('p', {}, 'ایمیل پشتیبانی: ', D('bdi', {}, s.supportEmail)), s.supportPhone && D('p', {}, 'شماره تماس: ', D('bdi', {}, s.supportPhone)), hint('رمز، کد ورود، اطلاعات نشست و کلید API را در پیام‌ها نفرستید.'))] }; let [name, body] = values[r]; return D('div', {}, crumbs(name), head('فروشگاه / GUIDE', name), E('div', 'panel', body)); }
 function notFound() { return D('div', {}, head('۴۰۴ / NOT FOUND', 'این صفحه پیدا نشد.'), empty('ممکن است نشانی تغییر کرده یا محصول از فروشگاه برداشته شده باشد.', A('بازگشت به فروشگاه', 'catalog', 'button primary'))); }
 const adminLabels = { summary: 'نمای کلی', products: 'محصولات', variants: 'بسته‌ها', categories: 'دسته‌بندی', articles: 'مقالات', orders: 'سفارش‌ها', tickets: 'تیکت‌ها', reviews: 'دیدگاه‌ها', settings: 'تنظیمات' };
 const kindLabel = { products: 'محصول', variants: 'بسته', categories: 'دسته', articles: 'مقاله' };
@@ -1655,7 +1672,7 @@ else
     body = await adminConfig(); return D('div', {}, crumbs(['حساب کاربری', 'account'], 'مدیریت'), head('مدیریت / OPERATIONS', 'میز کار فروشگاه'), nav, E('div', 'section', body)); }
 
 /* Page dispatcher and route transitions */
-function routeTitle(r) { return { finder:'اشتراک مناسب من',settings:'تنظیمات حساب',tour:'گشت در فروشگاه',sale:'تخفیف‌ها',best:'پرفروش‌ها',home: 'فروشگاه ابزار دیجیتال', catalog: 'کاتالوگ', product: findProduct(r.s[0])?.name, login: 'ورود', register: 'ثبت‌نام', cart: 'سبد خرید', orders: 'سفارش‌ها', order: 'جزئیات سفارش', tickets: 'تیکت‌ها', ticket: 'گفتگو', admin: 'مدیریت فروشگاه', blog: 'مجله', article: db.articles.find(x => x.slug === r.s[0])?.title, faq: 'راهنما', terms: 'شرایط فروش', contact: 'تماس', about: 'درباره', account: 'حساب کاربری' }[r.p] || 'فروشگاه'; }
+function routeTitle(r) { return { finder:'اشتراک مناسب من',settings:'تنظیمات حساب',tour:'گشت در فروشگاه',sale:'تخفیف‌ها',best:'پرفروش‌ها',home: 'فروشگاه ابزار دیجیتال', catalog: 'کاتالوگ', product: displayProducts().find(p=>p.slug===r.s[0])?.name, login: 'ورود', register: 'ثبت‌نام', cart: 'سبد خرید', orders: 'سفارش‌ها', order: 'جزئیات سفارش', tickets: 'تیکت‌ها', ticket: 'گفتگو', admin: 'مدیریت فروشگاه', blog: 'مجله', article: db.articles.find(x => x.slug === r.s[0])?.title, faq: 'راهنما', terms: 'شرایط فروش', contact: 'تماس', about: 'درباره', account: 'حساب کاربری' }[r.p] || 'فروشگاه'; }
 async function render(opts = {}) { let n = ++epoch, r = route(); if (dlg.open)
     dlg.close(); let pg; document.title = routeTitle(r) + ' | ' + db.settings.brand; let asyncPage = ['order', 'orders', 'tickets', 'ticket', 'admin'].includes(r.p); if (asyncPage)
     MAIN.replaceChildren(loading()); try {
@@ -1713,6 +1730,10 @@ window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }
 window.addEventListener('storage', e => { if(e.key===null||e.key==='nova:v1:theme'){
     theme=readTheme();
     applyTheme();updateThemeIcons();
+}
+if(e.key==='nova:v1:'+localKey('saved')){
+    document.querySelectorAll('.save-plan').forEach(el=>el.dispatchEvent(new Event('savedchange')));
+    if(route().p==='account')render({scroll:false,focus:false});
 }
 if ((e.key===null||e.key==='nova:v1:cart')&&!cartVolatile) {
     cart = cleanCart(readLocal('cart', []));
