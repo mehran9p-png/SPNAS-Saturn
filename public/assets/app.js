@@ -452,23 +452,31 @@ function subscriptionPicker(products){
   const plans=(base.length?base:all).slice().sort((a,b)=>a.price-b.price)
   panel.dataset.tone=tone
   const subtitle=!plans.length?'استعلام قیمت و موجودی':p.slug==='apple-music'?'منطقهٔ حساب اپل را انتخاب کن':brandOf(p)[1]
-  const cover=E('div','pass-cover',E('div','pass-copy',D('bdi',{dir:'ltr'},name),D('span',{},subtitle)),E('span','pass-stack',logo(p)))
+  const cover=E('div','pass-cover',
+   E('div','pass-copy',D('bdi',{dir:'ltr'},name),D('span',{},subtitle)),
+   E('div','pass-emblem',logo(p)))
   const rows=E('div','pass-rows')
   if(!plans.length){
    rows.append(D('a',{class:'pass-link',href:'https://t.me/vaslkar'},I('paperPlane'),'استعلام از پشتیبانی تلگرام',I('arrow')))
   }else{
-   const row=v=>A([E('span','pass-name',D('bdi',{},v.name)),priceTag(v),I('arrow')],productPath(p)+'?variant='+enc(v.id),'pass-row')
-   rows.append(...plans.slice(0,3).map(row))
-   if(plans.length>3){
-    const more=D('details',{class:'pass-more'},D('summary',{},'نمایش '+fmt(plans.length-3)+' بستهٔ دیگر',I('down')),plans.slice(3).map(row))
-    more.ontoggle=()=>{more.firstChild.firstChild.textContent=more.open?'بستن فهرست':'نمایش '+fmt(plans.length-3)+' بستهٔ دیگر'}
+   const row=v=>A([
+    E('span','plan-line',D('bdi',{},v.name),I('arrow')),
+    priceTag(v)
+   ],productPath(p)+'?variant='+enc(v.id),'pass-row')
+   const choices=E('div','pass-grid',plans.slice(0,4).map(row))
+   rows.append(choices)
+   if(plans.length>4){
+    const label='نمایش '+fmt(plans.length-4)+' بستهٔ دیگر'
+    const more=D('details',{class:'pass-more'},D('summary',{},label,I('down')),
+      E('div','pass-grid',plans.slice(4).map(row)))
+    more.ontoggle=()=>{more.firstChild.firstChild.textContent=more.open?'بستن فهرست':label}
     rows.append(more)
    }
    rows.append(A([db.settings.demoCatalog?'قیمت‌های نمونه':'جزئیات اشتراک',E('span','pass-all','همهٔ بسته‌های '+name,I('arrow'))],productPath(p),'pass-foot'))
   }
   panel.replaceChildren(cover,rows)
  }
- services.forEach((s,i)=>tabs.append(D('button',{type:'button',title:s.name,'aria-label':s.name,onclick:()=>show(s,i)},logo(s.p),D('bdi',{dir:'ltr'},s.name.replace(' Premium','')))))
+ services.forEach((s,i)=>tabs.append(D('button',{type:'button',title:s.name,'aria-label':s.name,onclick:()=>show(s,i)},E('span','pass-icon',logo(s.p),I('check')),D('bdi',{dir:'ltr'},s.name.replace(' Premium','')))))
  show(services[0],0)
  return picker
 }
@@ -480,7 +488,9 @@ function subscriptionHelp(){
   ['چطور اشتراکم را تمدید کنم؟','نام سرویس، نوع اشتراک و تاریخ پایان آن را برای پشتیبانی بفرستید تا شرایط تمدید روی همان حساب را بررسی کند.']
  ]
  return E('section','sub-help',
-  E('div','sub-questions',sect('قبل از خرید اشتراک'),faqRows(questions)),
+  E('div','sub-questions',sect('قبل از خرید اشتراک'),
+   E('div','question-list',questions.map(([q,a])=>D('details',{},
+    D('summary',{},D('span',{},q),I('plus')),D('p',{},a))))),
   E('div','sub-support',E('span','sub-plane',I('paperPlane')),
    D('h2',{},'برای خرید یا تمدید سؤال داری؟'),
    D('p',{},'نام سرویس و کشور حسابت رو بفرست تا راهنمایی‌ات کنیم.'),
@@ -489,8 +499,12 @@ function subscriptionHelp(){
 function guideCard(a){
  const icon=/سفارش/.test(a.title)?'parcel':/حساب/.test(a.title)?'privacy':/API/i.test(a.title)?'codeGuide':'selectPlan';
  const minutes=Math.max(1,Math.ceil(a.body.trim().split(/\s+/).length/200));
- const published=a.publishedAt?date(a.publishedAt):'—';
- return A([E('span','rim'),E('span','guide-symbol',I(icon)),D('b',{},a.title),D('small',{},fmt(minutes)+' دقیقه مطالعه'+(published==='—'?'':' · '+published)),I('arrow')],articlePath(a),'read-card');
+ return A([
+  D('img',{src:'/assets/art/guide-'+icon+'.svg',alt:'',loading:'lazy',width:220,height:114}),
+  D('b',{},a.title),
+  E('span','story-meta',fmt(minutes)+' دقیقه مطالعه',I('arrow'))
+ ],articlePath(a),'story-card')
+
 }
 function storefront(){
     const catalog=displayProducts();
@@ -498,7 +512,7 @@ function storefront(){
     return [E('div','shelf',showcase(items)),subscriptionPicker(catalog),
         collection('best').length>0 && showcase(collection('best'),'پرفروش‌ها',A('مشاهده همه ←','best','textlink')),
         db.articles.length>0 && E('section','section',sect('راهنمای خرید',null,A('مجله SPNAS ←','blog','textlink')),
-            E('div','guide-list',db.articles.slice(0,4).reverse().map(guideCard))),
+            E('div','story-grid',db.articles.slice(0,4).reverse().map(guideCard))),
         subscriptionHelp()];
 }
 
