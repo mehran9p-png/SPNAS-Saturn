@@ -311,13 +311,11 @@ function edgeLight(tile) {
     return tile;
 }
 // Share the same vector artwork across all product cards.
-const serviceScene=p=>D('img',{class:'service-scene',alt:'',width:720,height:480,src:'/assets/art/scene-'+p.slug+'.webp'})
 function productVisual(p){
  if(p.image)return artwork(p)
  const category=db.categories.find(c=>c.id===p.categoryId)?.slug
  const icon=({team:'user',premium:'star'})[category]||category
- if(brandOf(p))return D('div',{class:'product-visual illustrated','data-service':p.slug,'aria-hidden':'true'},serviceScene(p))
- const mark=I(icon)
+ const mark=brandOf(p)?logo(p):I(icon)
  return D('div',{class:'product-visual','data-service':p.slug,'aria-hidden':'true'},
   E('span','light-trail'),E('span','plinth'),E('span','emblem',mark))
 }
@@ -454,7 +452,7 @@ function subscriptionPicker(products){
   const subtitle=!plans.length?'استعلام قیمت و موجودی':p.slug==='apple-music'?'منطقهٔ حساب اپل را انتخاب کن':brandOf(p)[1]
   const cover=E('div','pass-cover',
    E('div','pass-copy',D('bdi',{dir:'ltr'},name),D('span',{},subtitle)),
-   serviceScene(p))
+   E('div','pass-emblem',logo(p)))
   const rows=E('div','pass-rows')
   if(!plans.length){
    rows.append(D('a',{class:'pass-link',href:'https://t.me/vaslkar'},I('paperPlane'),'استعلام از پشتیبانی تلگرام',I('arrow')))
