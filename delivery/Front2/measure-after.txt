@@ -1,0 +1,8 @@
+390 dark [390, ['body', 3812, '15px'], ['.shellhead', 57, '13px'], ['.hero', 238, '13px'], ['.shelf .purpose', 21, '13px'], ['.shelf .money', 22, '14px'], [], [], 10]
+sections [['hero orbit has-particles', 72, 238], ['shelf', 28, 321], ['section comparison', 28, 629], ['section', 28, 304], ['assurance', 28, 60], ['section', 28, 461], ['section home-faq', 28, 270], ['trust-panel', 28, 594]]
+390 light [390, ['body', 3812, '15px'], ['.shellhead', 57, '13px'], ['.hero', 238, '13px'], ['.shelf .purpose', 21, '13px'], ['.shelf .money', 22, '14px'], [], [], 10]
+sections [['hero orbit has-particles', 72, 238], ['shelf', 28, 321], ['section comparison', 28, 629], ['section', 28, 304], ['assurance', 28, 60], ['section', 28, 461], ['section home-faq', 28, 270], ['trust-panel', 28, 594]]
+1440 dark [1440, ['body', 3274, '15px'], ['.shellhead', 71, '14px'], ['.hero', 262, '14px'], ['.shelf .purpose', 22, '14px'], ['.shelf .money', 27, '16.992px'], [], [], 10]
+sections [['hero orbit has-particles', 103, 262], ['shelf', 40, 399], ['section comparison', 40, 626], ['section', 40, 153], ['assurance', 40, 77], ['section', 40, 290], ['section home-faq', 40, 248], ['trust-panel', 40, 438]]
+1440 light [1440, ['body', 3274, '15px'], ['.shellhead', 71, '14px'], ['.hero', 262, '14px'], ['.shelf .purpose', 22, '14px'], ['.shelf .money', 27, '16.992px'], [], [], 10]
+sections [['hero orbit has-particles', 103, 262], ['shelf', 40, 399], ['section comparison', 40, 626], ['section', 40, 153], ['assurance', 40, 77], ['section', 40, 290], ['section home-faq', 40, 248], ['trust-panel', 40, 438]]

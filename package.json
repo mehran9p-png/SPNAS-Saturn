@@ -1,0 +1,22 @@
+{
+  "name": "spnas-store",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent Persian digital services storefront",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "init": "node scripts/admin.mjs init",
+    "admin": "node scripts/admin.mjs create-admin",
+    "reset-password": "node scripts/admin.mjs reset-password",
+    "backup": "node scripts/backup.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "reconcile": "node scripts/reconcile.mjs",
+    "test:api": "node --test tests/backend.test.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

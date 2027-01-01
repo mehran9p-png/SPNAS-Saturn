@@ -1,0 +1,7 @@
+Administrator created.
+Verified SQLite backup: [temporary test backup]
+PASS: production/demo and insecure production origin rejected
+PASS: catalog, session, CSRF, order/ticket ownership, total, idempotency, demo payment, cancellation, tickets, password/session rotation, review queue, admin and moderation
+PASS: private live SQLite backup + isolated restore + restored login and orders
+PASS: disabled payment is rejected and leaves order unpaid
+PASS: production emits Secure session cookie + HSTS, blocks unconfirmed catalog checkout

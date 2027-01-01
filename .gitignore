@@ -1,0 +1,17 @@
+node_modules/
+data/
+data-demo/
+backups/
+.env
+.env.*
+!.env.example
+!.env.production.example
+!.env.preview.example
+data-preview/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+__pycache__/
+.pytest_cache/
+test-results/

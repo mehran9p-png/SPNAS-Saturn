@@ -1,0 +1,26 @@
+✔ production configuration and payment gates (3.257093ms)
+▶ HTTP storefront lifecycle on disposable persisted database
+  ✔ healthy start, sample catalog and 18 distinct ChatGPT variants (46.378496ms)
+  ✔ signup/login CSRF, origin guard, session rotation and role isolation (572.523711ms)
+  ✔ order pricing, required quote, idempotency, ownership (24.712385ms)
+  ✔ no double charge; verified demo clearly marked, admin fulfills but cannot override unpaid (27.045747ms)
+  ✔ ticket replies, privacy, close/reopen (10.651718ms)
+  ✔ moderated reviews and editable products/catalog; old order retains price snapshot (30.645518ms)
+  ✔ profile and password updates, revocation of previous session, logout (453.926201ms)
+  ✔ consistent live backup and schema version (90.774895ms)
+✔ HTTP storefront lifecycle on disposable persisted database (1599.502043ms)
+✔ provider adapter contract using deterministic local fixture only (not real PSP) (10.447582ms)
+✔ SSR links, noindex gates, static font HEAD and restart persistence (242.300233ms)
+✔ proxy identification only trusts expressly configured immediate peers (4.995191ms)
+✔ provider contract rejects false success, stale callback and mismatched amount, settles once only (18.904809ms)
+✔ untrusted redirect and unknown PSP result fail closed; repeat payment and cancel blocked (7.288343ms)
+✔ duplicate verified reference cannot settle a second order (10.32559ms)
+✔ production rejects demo and HTTP; without configured adapter provider refuses startup (0.717785ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2034.569875

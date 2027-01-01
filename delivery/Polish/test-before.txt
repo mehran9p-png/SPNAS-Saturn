@@ -1,0 +1,48 @@
+
+> spnas-store@1.3.0 test
+> node --test tests/*.test.mjs
+
+✔ production configuration and payment gates (1.403498ms)
+▶ HTTP storefront lifecycle on disposable persisted database
+  ✔ healthy start, sample catalog and 18 distinct ChatGPT variants (41.518281ms)
+  ✔ signup/login CSRF, origin guard, session rotation and role isolation (428.720116ms)
+  ✔ order pricing, required quote, idempotency, ownership (39.6445ms)
+  ✔ no double charge; verified demo clearly marked, admin fulfills but cannot override unpaid (58.560244ms)
+  ✔ ticket replies, privacy, close/reopen (36.139514ms)
+  ✔ moderated reviews and editable products/catalog; old order retains price snapshot (83.641113ms)
+  ✔ profile and password updates, revocation of previous session, logout (378.222967ms)
+  ✔ consistent live backup and schema version (56.305216ms)
+✔ HTTP storefront lifecycle on disposable persisted database (1434.790147ms)
+✔ provider adapter contract using deterministic local fixture only (not real PSP) (30.67285ms)
+✔ SSR links, noindex gates, static font HEAD and restart persistence (284.597297ms)
+✔ proxy identification only trusts expressly configured immediate peers (0.860888ms)
+✔ production signup needs an expiring single-use code bound to browser and address (286.30579ms)
+✔ v4 migration preserves merchant visibility and a pre-upgrade backup restores independently (77.759646ms)
+✔ client: stable checkout keys, stale cart cleanup and busy protection (19.569278ms)
+✔ client: direct pages, catalog search, Persian normalization and tab identity changes (4.3286ms)
+✔ blocked session storage reuses a key per user and checkout (1.683461ms)
+✔ provider contract rejects false success, stale callback and mismatched amount, settles once only (35.303286ms)
+✔ untrusted redirect and unknown PSP result fail closed; repeat payment and cancel blocked (22.552343ms)
+✔ duplicate verified reference cannot settle a second order (30.565493ms)
+✔ production rejects demo and HTTP; without configured adapter provider refuses startup (0.768012ms)
+✔ currency, authority, changed redirect policy and interrupted verification (34.836449ms)
+✔ interrupted creation blocks retry and cancel, confirmed failure permits cancellation (29.266203ms)
+✔ offline recovery keeps unresolved attempts locked and verifies an exact provider match once (26.73321ms)
+✔ field conflicts, term changes, immutable product history and private settings (28.697878ms)
+✔ demo origin, explicit peer and provider gates (1.727636ms)
+✔ session revoked while body is awaiting completion cannot write (84.485335ms)
+✔ invalid JSON, size and media type rejected before mutation (66.540639ms)
+✔ equal totals with changed lines, key replay, and exact page boundary (318.691433ms)
+Request error: Error unknown
+✔ stale moderation rejected, archive hides listing, editor content rendered as text (131.234216ms)
+✔ SSR and static assets reject external links, backup rejects dangling link (96.97705ms)
+✔ Zarinpal: fixed host, rial conversion, repeat verification and failures (2.334685ms)
+✔ Offer terms persist with order, paid rankings exclude demo and pending orders (40.70962ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3562.491853

@@ -1,0 +1,27 @@
+[Unit]
+Description=Nova Market storefront
+After=network.target
+
+[Service]
+Type=simple
+User=nova-market
+Group=nova-market
+WorkingDirectory=/opt/nova-market
+EnvironmentFile=/etc/nova-market.env
+Environment=HOST=127.0.0.1
+Environment=NODE_ENV=production
+Environment=DATA_DIR=/var/lib/nova-market
+ExecStart=/usr/bin/node server.mjs
+Restart=on-failure
+RestartSec=3
+StateDirectory=nova-market
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nova-market
+
+[Install]
+WantedBy=multi-user.target

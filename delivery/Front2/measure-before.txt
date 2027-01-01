@@ -1,0 +1,4 @@
+390 dark [390, ['body', 3637, '15px'], ['.shellhead', 57, '13px'], ['.hero', 238, '13px'], ['.shelf .purpose', 21, '13px'], ['.shelf .money', 22, '14px'], [], [], 10]
+390 light [390, ['body', 3637, '15px'], ['.shellhead', 57, '13px'], ['.hero', 238, '13px'], ['.shelf .purpose', 21, '13px'], ['.shelf .money', 22, '14px'], [], [], 10]
+1440 dark [1440, ['body', 3124, '15px'], ['.shellhead', 71, '14px'], ['.hero', 262, '14px'], ['.shelf .purpose', 22, '14px'], ['.shelf .money', 27, '16.992px'], [], [], 10]
+1440 light [1440, ['body', 3124, '15px'], ['.shellhead', 71, '14px'], ['.hero', 262, '14px'], ['.shelf .purpose', 22, '14px'], ['.shelf .money', 27, '16.992px'], [], [], 10]

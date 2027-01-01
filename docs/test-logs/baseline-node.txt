@@ -1,0 +1,31 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nova-market@1.0.0 test
+> node --test tests/*.test.mjs
+
+✔ production configuration and payment gates (2.017751ms)
+▶ HTTP storefront lifecycle on disposable persisted database
+  ✔ healthy start, sample catalog and 18 distinct ChatGPT variants (47.246676ms)
+  ✔ signup/login CSRF, origin guard, session rotation and role isolation (339.65936ms)
+  ✔ order pricing, required quote, idempotency, ownership (25.922298ms)
+  ✔ no double charge; verified demo clearly marked, admin fulfills but cannot override unpaid (42.720192ms)
+  ✔ ticket replies, privacy, close/reopen (16.550991ms)
+  ✔ moderated reviews and editable products/catalog; old order retains price snapshot (47.385385ms)
+  ✔ profile and password updates, revocation of previous session, logout (435.16605ms)
+  ✔ consistent live backup and schema version (116.508962ms)
+✔ HTTP storefront lifecycle on disposable persisted database (1322.090812ms)
+✔ provider adapter contract using deterministic local fixture only (not real PSP) (10.237474ms)
+✔ SSR links, noindex gates, static font HEAD and restart persistence (321.238925ms)
+✔ proxy identification only trusts expressly configured immediate peers (6.085214ms)
+✔ provider contract rejects false success, stale callback and mismatched amount, settles once only (21.09348ms)
+✔ untrusted redirect and unknown PSP result fail closed; repeat payment and cancel blocked (4.905455ms)
+✔ duplicate verified reference cannot settle a second order (11.314006ms)
+✔ production rejects demo and HTTP; without configured adapter provider refuses startup (0.57683ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1817.983479

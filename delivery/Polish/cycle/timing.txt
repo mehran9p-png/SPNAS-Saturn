@@ -1,0 +1,17 @@
+chatgpt 2154
+gemini 7826
+claude 12334
+perplexity 16365
+roblox 21309
+apple-music 25669
+youtube-premium 30061
+spotify 34397
+surfshark 39244
+windscribe 43586
+chatgpt 47947
+record [['chatgpt', 2108, 'chatgpt'], ['gemini', 6425, '-'], ['gemini', 7340, 'gemini'], ['claude', 10925, '-'], ['claude', 11834, 'claude'], ['perplexity', 15425, '-'], ['perplexity', 16334, 'perplexity'], ['roblox', 19925, '-'], ['roblox', 20839, 'roblox'], ['apple-music', 24425, '-'], ['apple-music', 25352, 'apple-music'], ['youtube-premium', 28926, '-'], ['youtube-premium', 29833, 'youtube-premium'], ['spotify', 33426, '-'], ['spotify', 34350, 'spotify'], ['surfshark', 37926, '-'], ['surfshark', 38833, 'surfshark'], ['windscribe', 42426, '-'], ['windscribe', 43333, 'windscribe'], ['chatgpt', 46926, '-'], ['chatgpt', 47849, 'chatgpt']]
+manual [8007.299999999814, 'gemini', True]
+resume [['gemini', 48018, '-'], ['gemini', 48950, 'gemini'], ['claude', 57100, '-'], ['claude', 58016, 'claude']]
+typing claude
+blur perplexity
+tap http://127.0.0.1:40223/#/product/chatgpt

@@ -1,0 +1,13 @@
+chatgpt 2231.600000000559
+gemini 7045.9000000003725
+claude 11657.900000000373
+swipe -177
+search ['۸۰۰٬۰۰۰ تومان', 88, 88]
+هوش مصنوعی {'x': 252.046875, 'y': 257.578125, 'width': 109.953125, 'height': 40} rgb(33, 21, 53)
+http://127.0.0.1:49775/#/catalog?category=1 ['chatgpt', 'gemini', 'claude', 'perplexity']
+موسیقی {'x': 168.265625, 'y': 257.578125, 'width': 77.78125, 'height': 40} rgb(33, 21, 53)
+http://127.0.0.1:49775/#/catalog?category=set-media ['apple-music', 'youtube-premium', 'spotify']
+گیم {'x': 106.734375, 'y': 257.578125, 'width': 55.53125, 'height': 40} rgb(33, 21, 53)
+http://127.0.0.1:49775/#/catalog?category=set-games ['roblox']
+محصول {'x': 24.3125, 'y': 257.578125, 'width': 76.421875, 'height': 40} rgb(33, 21, 53)
+http://127.0.0.1:49775/#/catalog?category=set-vpn ['surfshark', 'windscribe']

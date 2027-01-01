@@ -1,0 +1,40 @@
+
+> nova-market@1.0.1 test
+> node --test tests/*.test.mjs
+
+✔ production configuration and payment gates (1.522915ms)
+▶ HTTP storefront lifecycle on disposable persisted database
+  ✔ healthy start, sample catalog and 18 distinct ChatGPT variants (41.786806ms)
+  ✔ signup/login CSRF, origin guard, session rotation and role isolation (400.578828ms)
+  ✔ order pricing, required quote, idempotency, ownership (25.369766ms)
+  ✔ no double charge; verified demo clearly marked, admin fulfills but cannot override unpaid (32.814373ms)
+  ✔ ticket replies, privacy, close/reopen (21.348594ms)
+  ✔ moderated reviews and editable products/catalog; old order retains price snapshot (45.150907ms)
+  ✔ profile and password updates, revocation of previous session, logout (503.751694ms)
+  ✔ consistent live backup and schema version (113.870722ms)
+✔ HTTP storefront lifecycle on disposable persisted database (1437.787262ms)
+✔ provider adapter contract using deterministic local fixture only (not real PSP) (16.274466ms)
+✔ SSR links, noindex gates, static font HEAD and restart persistence (327.353422ms)
+✔ proxy identification only trusts expressly configured immediate peers (5.103233ms)
+✔ client: stable checkout keys, stale cart cleanup and busy protection (24.893082ms)
+✔ client: direct pages, catalog search, Persian normalization and tab identity changes (4.134492ms)
+✔ provider contract rejects false success, stale callback and mismatched amount, settles once only (15.367113ms)
+✔ untrusted redirect and unknown PSP result fail closed; repeat payment and cancel blocked (6.40237ms)
+✔ duplicate verified reference cannot settle a second order (9.553ms)
+✔ production rejects demo and HTTP; without configured adapter provider refuses startup (0.493424ms)
+✔ currency, authority, changed redirect policy and interrupted verification (8.172018ms)
+✔ interrupted creation blocks retry and cancel, confirmed failure permits cancellation (8.231699ms)
+✔ demo origin, explicit peer and provider gates (3.137679ms)
+✔ session revoked while body is awaiting completion cannot write (79.109599ms)
+✔ invalid JSON, size and media type rejected before mutation (44.605035ms)
+✔ equal totals with changed lines, key replay, and exact page boundary (67.206883ms)
+✔ stale moderation rejected, archive hides listing, editor content rendered as text (82.710452ms)
+✔ SSR and static assets reject external links, backup rejects dangling link (88.081379ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1974.903613

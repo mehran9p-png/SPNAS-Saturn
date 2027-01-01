@@ -1,0 +1,7 @@
+Administrator created.
+PASS: real Chromium RTL/viewport/focus/runtime smoke 320x740
+PASS: 390px actual browser register, cart quantity, checkout, demo payment, ticket and reply
+PASS: real Chromium RTL/viewport/focus/runtime smoke 390x844
+PASS: real Chromium RTL/viewport/focus/runtime smoke 768x1024
+PASS: real Chromium RTL/viewport/focus/runtime smoke 1440x900
+PASS: 390px actual browser admin login, category→product→variant creation and public readback
