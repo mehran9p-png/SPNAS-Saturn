@@ -719,3 +719,92 @@ body .landing .shelf .product-tile .rim{opacity:1;padding:1.5px}
 body .landing .shelf .offer-strip .product-tile:is(:hover,:focus-visible){
  border-color:#dac0ff;box-shadow:inset 0 0 16px #ad78ff41,0 0 9px #b068ff99
 }
+
+/* Product illustrations: scalable service marks on a glass pedestal. */
+.product-visual{
+ --light:#bc92ff;--beam:#7751f0;isolation:isolate;position:relative;
+ display:grid;place-items:center;overflow:hidden;container-type:size;
+ background:radial-gradient(ellipse at 50% 77%,color-mix(in srgb,var(--beam) 62%,transparent),transparent 62%),
+ radial-gradient(ellipse at 90% -12%,color-mix(in srgb,var(--light) 32%,transparent),transparent 58%),linear-gradient(125deg,#0d0e25,#231942 58%,#120f26);
+}
+.product-visual:is([data-service=chatgpt],[data-service=spotify],[data-service=surfshark],[data-service=security-kit]){--light:#63ffdf;--beam:#049e99}
+.product-visual:is([data-service=gemini],[data-service=windscribe],[data-service=team-setup]){--light:#83cdff;--beam:#465eff}
+.product-visual:is([data-service=perplexity],[data-service=api-tools],[data-service=learning-pass]){--light:#68ebff;--beam:#1585c1}
+.product-visual:is([data-service=claude],[data-service=digital-card]){--light:#ffbe87;--beam:#e6693d}
+.product-visual:is([data-service=youtube-premium],[data-service=apple-music],[data-service=design-kit]){--light:#ff9acd;--beam:#e32e68}
+.product-visual .light-trail{
+ position:absolute;inset:0;background:linear-gradient(140deg,var(--light),var(--beam) 50%,var(--light));
+ mask:url(art/trail.svg) center/100% 100% no-repeat;opacity:.85
+}
+.product-visual:before,.product-visual:after{
+ content:"";position:absolute;width:7cqmin;aspect-ratio:1;background:white;
+ clip-path:polygon(50% 0,60% 39%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 39%)
+}
+.product-visual:before{left:21%;top:54%}
+.product-visual:after{right:22%;top:22%;width:5cqmin}
+.product-visual .plinth{
+ position:absolute;top:76%;width:89cqmin;height:14cqmin;border-radius:50%;
+ border:1px solid var(--light);background:radial-gradient(ellipse,#15112c 22%,var(--beam) 65%,white);
+ box-shadow:0 2cqmin 0 #211738,0 2.8cqmin 0 var(--beam),0 4cqmin 10cqmin var(--beam),0 0 8cqmin var(--light)
+}
+.product-visual .emblem{
+ display:grid;place-items:center;position:absolute;top:12%;width:60cqmin;aspect-ratio:1;
+ transform:perspective(220cqmin) rotateY(-16deg) rotateZ(-9deg);
+ background:linear-gradient(145deg,#fff 28%,#e0e2f5 75%,#fff);
+ border:1px solid white;border-radius:26%;color:#302451;
+ box-shadow:inset 0 -2cqmin 3cqmin #46387520,1cqmin 1cqmin 0 var(--light),2cqmin 2cqmin 0 var(--beam),3cqmin 6cqmin 8cqmin #09081d88
+}
+.product-visual .emblem .service-logo,.product-visual .emblem .i{
+ width:70%;height:70%;min-height:0;max-height:none;object-fit:contain;filter:none;padding:0;
+ background:none;border-radius:0;box-shadow:none;transform:none
+}
+.product-visual .emblem .i{stroke-width:1.55}
+.product-tile .cardimage:has(.product-visual){aspect-ratio:1.56;height:auto}
+.product-tile .cardimage .product-visual{position:absolute;inset:0}
+.product-tile .product-visual+.plan-count{background:#100e26d9;left:5px;top:5px;border:1px solid #ffffff36;line-height:1.65;padding:1px 5px}
+.product-page .spotlight:has(.product-visual){grid-template-columns:1.25fr 1fr}
+.product-page .spotlight .product-visual{min-height:240px}
+.product-page .spotlight .spotcopy{align-self:center}
+.catalog-view .sp-intro{min-height:0;margin-block:0 16px}
+.catalog-view .sp-intro .sp-cloud{height:172px}
+.catalog-view .sp-intro>:first-child{padding:18px 22px}
+.catalog-view .sp-intro h1{font-size:clamp(20px,2.4vw,30px)}
+.catalog-view .selection .offer-band{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.catalog-view .selection .offer-band h2{color:var(--ink)}
+.catalog-view .catalog-filters{margin-block:10px}
+.catalog-view .catalog-filters+.section-title{margin-block:8px}
+.catalog-view .product-tile .cardinfo h3{line-height:1.6;font-size:clamp(14px,1.3vw,18px)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .product-visual .emblem{transition:transform .4s ease}
+ .product-tile:hover .emblem{transform:translateY(-3cqmin) rotate(-3deg)}
+}
+@media(max-width:740px){
+ .catalog-view .sp-intro{display:grid;grid-template-columns:minmax(0,1fr) 42%;align-items:center;margin-bottom:12px;border-radius:18px}
+ .catalog-view .sp-intro>:first-child{padding:12px}
+ .catalog-view .sp-intro .sp-cloud{height:112px;padding:0 0 4px}
+ .catalog-view .sp-intro :is(.eyebrow,p){display:none}
+ .catalog-view .sp-intro .sp-keys{gap:1px}
+ .catalog-view .sp-intro .sp-keys button{min-width:32px!important;width:32px;min-height:34px!important;height:34px}
+ .catalog-view .sp-intro .sp-keys bdi{min-width:0;flex:1;font-size:12px;text-align:center;line-height:1.2}
+ .catalog-view .catalogtools{padding:9px;gap:6px;margin-bottom:10px}
+ .catalog-view .catalogtools :is(select,input){font-size:13px}
+ .catalog-view .selection .offer-band{padding:10px}
+ .catalog-view .selection .product-tile{padding:0;overflow:hidden}
+ .catalog-view .selection .offer-strip{gap:10px;grid-auto-columns:calc((100% - 10px)/2)}
+ .catalog-view .product-tile .cardinfo{padding:9px;gap:3px}
+ .catalog-view .product-tile .cardinfo span{font-size:13px;line-height:1.6}
+ .catalog-view .product-tile .cardfoot .money{font-size:14px}
+ .product-page .spotlight:has(.product-visual){display:flex;flex-direction:column-reverse}
+ .product-page .spotlight .product-visual{min-height:0;height:clamp(148px,42vw,192px)}
+ .product-page .spotlight .spotcopy{width:100%;padding:14px}
+ .product-page .spotlight p{font-size:14px}
+}
+.catalog-view .selection .product-tile .cardfoot{margin-inline:9px;padding-bottom:10px}
+.catalog-view .selection .product-tile .cardinfo{padding-inline:9px}
+@media(max-width:360px){
+ .catalog-view .sp-intro h1{font-size:17px}
+ .catalog-view .sp-intro .sp-keys bdi{overflow-wrap:anywhere}
+ .catalog-view .sp-intro .sp-keys{gap:0}
+ .catalog-view .product-tile .product-visual+.plan-count{padding-inline:3px;top:3px;left:3px}
+ .catalog-view .selection .offer-strip{grid-auto-columns:max(148px,calc((100% - 10px)/2))}
+}
