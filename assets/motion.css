@@ -1079,3 +1079,59 @@ body .landing .shelf .product-tile .cardinfo{padding-block:8px}
  body .landing>.shelf+.pass-shop{margin-top:30px}
  body .landing .shelf .product-tile .cardimage{aspect-ratio:1.75}
 }
+
+/* Aurora, frosted navigation and service lighting */
+@media screen{
+ body{isolation:isolate}
+ body::before,body::after{position:fixed;content:"";pointer-events:none;z-index:-1;width:min(105vw,940px);height:min(95vh,840px);border-radius:50%}
+ body::before{inset:-23vh -32vw auto auto;background:radial-gradient(ellipse,#8244fc40,transparent 69%)}
+ body::after{inset:auto auto -24vh -32vw;background:radial-gradient(ellipse,#186cff35,transparent 69%)}
+ :root[data-theme=light] body::before,:root[data-theme=light] body::after{opacity:.42}
+ html{scroll-padding-top:calc(var(--head-h,64px) + 14px)}
+ #shell-head{position:sticky;top:0;z-index:45}
+ #shell-head .shellhead{background:var(--panel);box-shadow:0 6px 28px #09061a18;border-bottom:1px solid var(--line)}
+ @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #shell-head .shellhead{background:color-mix(in srgb,var(--panel) 81%,transparent);backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%)}
+ }
+ .stickybox{top:calc(var(--head-h,80px) + 14px)}
+ .shellhead .mobile-nav.open{position:absolute;top:100%;left:0;right:0;background:var(--panel);border-radius:0 0 20px 20px;border:1px solid var(--line);box-shadow:0 22px 42px #08051755;max-height:calc(100dvh - var(--head-h,64px) - 8px);overflow:auto}
+ .shellhead .mobile-nav.open+.catrail{display:none}
+ .cart-flight{position:fixed;left:-18px;top:-18px;z-index:85;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#d7bbff;color:#281541;box-shadow:0 0 20px #a468ffad;pointer-events:none}
+ .landing .hero.orbit{box-shadow:0 12px 44px #581dba17,inset 0 1px #ffffff14}
+ [data-theme=dark] body .landing .hero.orbit{background:radial-gradient(ellipse at 10% 5%,#633dabaa,transparent 62%),radial-gradient(ellipse at 87% 122%,#385bdb47,transparent 50%),linear-gradient(130deg,#221935,#161528);border-color:#ac85ff52}
+ .product-tile{--glint:#bf8aff}
+ [data-shape=chatgpt]{--glint:#4df5d0}
+ [data-shape=gemini]{--glint:#81aaff}
+ [data-shape=claude]{--glint:#ff9469}
+ [data-shape=perplexity]{--glint:#59e6ff}
+ [data-shape=apple-music]{--glint:#fa78ac}
+ [data-shape=spotify]{--glint:#56f39c}
+ [data-shape=youtube-premium]{--glint:#ff5b78}
+ [data-shape=surfshark]{--glint:#42e8fa}
+ [data-shape=windscribe]{--glint:#86b6ff}
+ .product-visual[data-service=spotify]{--light:#6affaa;--beam:#06985e}
+ .product-visual[data-service=youtube-premium]{--light:#ff998f;--beam:#f52e47}
+ body .landing .shelf .product-tile .rim,.cards .product-tile .rim{background:linear-gradient(135deg,var(--glint),#bc94ff44 47%,#9773cf90 80%,var(--glint))}
+ body .landing .shelf .product-tile .rim:before,.cards .product-tile .rim:before{background:conic-gradient(transparent 22%,var(--glint) 30%,white 32%,var(--glint) 34%,transparent 43%)}
+ :root body .landing .shelf .offer-strip .product-tile{box-shadow:0 0 7px color-mix(in srgb,var(--glint) 21%,transparent),inset 0 0 0 1px #be95ff26}
+ body .landing .shelf .product-tile .cardfoot .i{background:color-mix(in srgb,var(--glint) 70%,#ecdfff);color:#190f2c}
+ .product-tile .cardimage:after{content:"";position:absolute;inset:auto 6% 0;height:1px;background:linear-gradient(90deg,transparent,var(--glint),transparent);opacity:.58;pointer-events:none}
+}
+/* A loading placeholder needs no scripting and never delays the first render. */
+#main>.loading{position:relative;overflow:hidden;padding:12px 0 0;border:0;font-size:14px}
+#main>.loading:before,#main>.loading:after{content:"";display:block;border-radius:20px;background:linear-gradient(105deg,var(--panel) 30%,var(--panel2) 48%,var(--panel) 65%);background-size:240% 100%}
+#main>.loading:before{height:clamp(190px,40vw,292px);margin-bottom:14px}
+#main>.loading:after{height:240px;margin-top:14px;mask:linear-gradient(90deg,black calc(50% - 6px),transparent 0 calc(50% + 6px),black 0)}
+@media(min-width:900px){
+ #main>.loading:after{mask:repeating-linear-gradient(to right,black 0 calc(25% - 12px),transparent 0 25%)}
+ body::before{right:-15vw}body::after{left:-15vw}
+}
+@media(prefers-reduced-motion:no-preference){
+ body::before{animation:auroraDrift 16s ease-in-out infinite alternate}
+ body::after{animation:auroraDrift 19s ease-in-out infinite alternate-reverse}
+ #main>.loading:before,#main>.loading:after{animation:loadBeam 1.55s linear infinite}
+ .shellhead .mobile-nav.open{animation:unfold .18s ease-out}
+ @keyframes loadBeam{from{background-position:100% 0}to{background-position:0 0}}
+ @keyframes auroraDrift{to{transform:translate3d(-11%,16%,0) scale(1.12)}}
+}
+@media(max-height:480px){#shell-head{position:relative}html{scroll-padding-top:14px}}

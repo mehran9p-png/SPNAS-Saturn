@@ -105,6 +105,57 @@ function updateThemeIcons(){
 }
 function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); updateThemeIcons(); if(!saveLocal('theme', theme))return toast('پوسته فقط تا بازخوانی صفحه تغییر کرد.'); toast(theme === 'light' ? 'حالت روشن فعال شد' : 'حالت تیره فعال شد'); }
 
+function closeNav(focus=false){
+ const menu=$('#mobile-menu.open')
+ if(!menu)return
+ const toggle=$('[aria-controls="mobile-menu"]')
+ menu.classList.remove('open')
+ toggle?.setAttribute('aria-expanded','false')
+ if(focus)toggle?.focus({preventScroll:true})
+}
+window.addEventListener('click',e=>{
+ if(e.target.closest('[aria-controls="mobile-menu"],.mobile-theme'))return
+ closeNav()
+})
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!dlg.open)closeNav(true)
+})
+const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+let sectionObserver
+function revealSections(){
+ sectionObserver?.disconnect()
+ if(reduceMotion()||!window.IntersectionObserver||!Element.prototype.animate)return
+ sectionObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue
+   const el=entry.target
+   sectionObserver.unobserve(el)
+   if(!reduceMotion()&&entry.boundingClientRect.top>40)
+    el.animate([{opacity:.48,translate:'0 13px'},{opacity:1,translate:'0 0'}],
+     {duration:340,easing:'cubic-bezier(.2,.75,.25,1)'})
+  }
+ })
+ MAIN.querySelectorAll('.landing>.shelf,.pass-shop,.story-grid,.sub-questions,.sky-chat,.catalog-view .product-tile,.product-page>.section:not(.product-layout)').forEach(el=>sectionObserver.observe(el))
+}
+function cartFeedback(source){
+ const target=$('[data-testid="cart-link"]')
+ if(!target||reduceMotion()||!target.animate)return
+ const end=target.getBoundingClientRect()
+ const bump=()=>target.animate([{scale:1},{scale:1.18},{scale:1}],{duration:280})
+ if(!source?.isConnected||end.bottom<0)return bump()
+ const start=source.getBoundingClientRect()
+ if(start.top>innerHeight||start.bottom<0)return bump()
+ const x=start.left+start.width/2,y=start.top+start.height/2
+ const dx=end.left+end.width/2-x,dy=end.top+end.height/2-y
+ const token=E('span','cart-flight',I('bag'))
+ token.setAttribute('aria-hidden','true')
+ document.body.append(token)
+ const frame=(u,v,scale,opacity=1)=>({transform:'translate('+u+'px,'+v+'px) scale('+scale+')',opacity})
+ const flight=token.animate([frame(x,y,.7),frame(x+dx*.45,y+dy*.58,1),frame(x+dx,y+dy,.46,.5)],
+  {duration:410,easing:'ease-in-out'})
+ flight.onfinish=()=>{token.remove();if(target.isConnected)bump()}
+ flight.oncancel=()=>token.remove()
+}
 /* Persistent store header, navigation and footer */
 function telegramLink(){
  return D('a',{href:'https://t.me/vaslkar',class:'telegram-link'},D('bdi',{dir:'ltr'},'@vaslkar'));
@@ -810,6 +861,12 @@ function bindSearch(q,results,hero){
 function searchDialog(){
  const q=input('search',{type:'search',placeholder:'نام محصول یا سرویس','aria-label':'عبارت جستجو'});
  const results=E('div','link-list top-space');
+ results.addEventListener('click',e=>{
+  const link=e.target.closest('a')
+  if(link&&link.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+   e.preventDefault();dlg.close();window.scrollTo({top:0,behavior:'instant'})
+  }
+ })
  bindSearch(q,results,false);showDialog('جستجو در فروشگاه',q,results);q.focus();
 }
 function catalog(pr) {
@@ -951,7 +1008,7 @@ function viewProduct(slug) {
         jump.remove();
         dock.replaceChildren();
         if(sel)dock.append(E('div','dock-choice',D('bdi',{},sel.name),money(sel.price)),
-            btn('افزودن به سبد',()=>addCart(sel.id),'primary','bag'));
+            btn('افزودن به سبد',e=>addCart(sel.id,e.currentTarget),'primary','bag'));
         dock.hidden=!sel;
         if (sel) {
             jump.replaceChildren('خلاصهٔ انتخاب',I('down'));
@@ -960,8 +1017,8 @@ function viewProduct(slug) {
         }
         summary.replaceChildren(E('span', 'eyebrow', 'خلاصه انتخاب'), D('h3', {}, sel ? sel.name : 'بسته‌ای انتخاب نشده'), D('div', { class: 'summary-row' }, E('span', 'muted', db.settings.demoCatalog ? 'قیمت نمونه' : 'قیمت'), E('span', 'price-big', sel ? priceTag(sel) : '—')), ...[sel && monthlyCost(sel),sel && planDetails(sel)].filter(Boolean),
         E('div','order-hint','پرداخت ← پیگیری سفارش ← تحویل در پنل'),
-        A('شرایط ضمانت و بازگشت وجه','terms','textlink'), btn('افزودن به سبد', () => { if (sel)
-        addCart(sel.id); }, 'primary', 'bag', { 'data-testid': 'add-to-cart', disabled: !sel }), A('مشاهده سبد خرید', 'cart', 'button secondary'), D('hr', { class: 'rule' }), hint('رمز حساب، کد ورود و اطلاعات نشست سرویس‌های دیگر درخواست نمی‌شود.')); }
+        A('شرایط ضمانت و بازگشت وجه','terms','textlink'), btn('افزودن به سبد', e => { if (sel)
+        addCart(sel.id,e.currentTarget); }, 'primary', 'bag', { 'data-testid': 'add-to-cart', disabled: !sel }), A('مشاهده سبد خرید', 'cart', 'button secondary'), D('hr', { class: 'rule' }), hint('رمز حساب، کد ورود و اطلاعات نشست سرویس‌های دیگر درخواست نمی‌شود.')); }
     function renderPlans() { let vs = visible(); if (!vs.some(v => String(v.id) === String(sel?.id)))
         sel = vs[0] || null; rows.replaceChildren(...(vs.length ? vs.map(v => { let r = input('variant', { type: 'radio', value: v.id, checked: String(v.id) === String(sel?.id), 'data-testid': 'variant-choice' }); r.onchange = () => { sel = v; renderSummary(); };
         const details=[['توضیحات',v.description||p.description],['شرایط',v.terms],['پرسش‌ها',v.faq]].filter(([,val])=>val);
@@ -1050,7 +1107,7 @@ function cartLock(work){
   };
  });
 }
-function changeCart(id,delta,adding=false){
+function changeCart(id,delta,adding=false,source){
  if(checkoutBusy)return toast('ثبت سفارش در جریان است.');
  const focus=document.activeElement?.dataset?.qtyFocus;
  return cartLock(()=>{
@@ -1064,13 +1121,14 @@ function changeCart(id,delta,adding=false){
   else row.quantity+=delta;
   if(!saveCart())toast('سبد فقط در این برگه نگه داشته شد و ممکن است با بازخوانی از بین برود.');
   else if(adding)toast('بسته به سبد خرید اضافه شد.');
+  if(adding&&source)requestAnimationFrame(()=>cartFeedback(source))
   if(route().p==='cart')render({scroll:false,focus:false}).then(()=>{
     const control=focus&&[...MAIN.querySelectorAll('[data-qty-focus]')].find(b=>b.dataset.qtyFocus===focus&&!b.disabled);
     (control||MAIN).focus({preventScroll:true});
   });
  }).catch(()=>toast('ذخیرهٔ سبد ممکن نشد. دوباره تلاش کنید.'));
 }
-function addCart(id){return changeCart(id,1,true)}
+function addCart(id,source){return changeCart(id,1,true,source)}
 function setQty(id,n){
  const row=cart.find(x=>x.variantId===Number(id));
  return changeCart(id,n<1?null:n-(row?.quantity||0));
@@ -1418,7 +1476,7 @@ async function render(opts = {}) { let n = ++epoch, r = route(); if (dlg.open)
 catch (e) {
     pg = E('div', 'panel stack', D('h2', {}, 'نمایش صفحه ممکن نشد'), errorBox(e, () => render()), e.status === 401 && btn('ورود به حساب', () => { backTo = currentPath(); go('login'); }, 'primary'));
 } if (n !== epoch)
-    return; MAIN.replaceChildren(pg); activeView={r,pg}; enhanceView(); let nd = $('#mobile-menu'); if (nd) {
+    return; MAIN.replaceChildren(pg); activeView={r,pg}; enhanceView(); revealSections(); let nd = $('#mobile-menu'); if (nd) {
     nd.classList.remove('open');
     document.querySelector('[aria-controls="mobile-menu"]')?.setAttribute('aria-expanded', 'false');
 } if (opts.focus !== false)
@@ -1440,6 +1498,10 @@ if ((e.key===null||e.key==='nova:v1:cart')&&!cartVolatile) {
         render({ scroll: false, focus: false });
 } });
 (async function init() { try {
+    if(window.ResizeObserver){
+      const header=$('#shell-head')
+      new ResizeObserver(()=>document.documentElement.style.setProperty('--head-h',header.offsetHeight+'px')).observe(header)
+    }
     await refresh();
     await render({ focus: false });
     if(storageWarning)toast('خواندن دادهٔ ذخیره‌شده ممکن نشد. سبد و پوسته را بررسی کنید.');
