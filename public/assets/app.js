@@ -311,11 +311,13 @@ function edgeLight(tile) {
     return tile;
 }
 // Share the same vector artwork across all product cards.
+const serviceScene=p=>D('img',{class:'service-scene',alt:'',width:720,height:480,src:'/assets/art/scene-'+p.slug+'.webp'})
 function productVisual(p){
  if(p.image)return artwork(p)
  const category=db.categories.find(c=>c.id===p.categoryId)?.slug
  const icon=({team:'user',premium:'star'})[category]||category
- const mark=brandOf(p)?logo(p):I(icon)
+ if(brandOf(p))return D('div',{class:'product-visual illustrated','data-service':p.slug,'aria-hidden':'true'},serviceScene(p))
+ const mark=I(icon)
  return D('div',{class:'product-visual','data-service':p.slug,'aria-hidden':'true'},
   E('span','light-trail'),E('span','plinth'),E('span','emblem',mark))
 }
@@ -445,16 +447,14 @@ function subscriptionPicker(products){
  const tabs=D('div',{class:'pass-tabs',role:'group','aria-label':'انتخاب سرویس'})
  const panel=D('div',{class:'pass-panel','aria-live':'polite'})
  const picker=E('section','pass-shop',sect('بسته‌های اشتراک',null,A('همه سرویس‌ها','catalog','textlink','arrow')),E('div','pass-dock',tabs,panel))
- function show({p,name,tone},index){
-  Array.from(tabs.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+ function build({p,name}){
   const all=visibleVariants(p)
   const base=all.filter(v=>v.group==='بسته‌های پایه')
   const plans=(base.length?base:all).slice().sort((a,b)=>a.price-b.price)
-  panel.dataset.tone=tone
   const subtitle=!plans.length?'استعلام قیمت و موجودی':p.slug==='apple-music'?'منطقهٔ حساب اپل را انتخاب کن':brandOf(p)[1]
   const cover=E('div','pass-cover',
    E('div','pass-copy',D('bdi',{dir:'ltr'},name),D('span',{},subtitle)),
-   E('div','pass-emblem',logo(p)))
+   serviceScene(p))
   const rows=E('div','pass-rows')
   if(!plans.length){
    rows.append(D('a',{class:'pass-link',href:'https://t.me/vaslkar'},I('paperPlane'),'استعلام از پشتیبانی تلگرام',I('arrow')))
@@ -474,7 +474,26 @@ function subscriptionPicker(products){
    }
    rows.append(A([db.settings.demoCatalog?'قیمت‌های نمونه':'جزئیات اشتراک',E('span','pass-all','همهٔ بسته‌های '+name,I('arrow'))],productPath(p),'pass-foot'))
   }
+  return [cover,rows]
+ }
+ const views=services.map(build)
+ const motions=new WeakMap()
+ let active=-1
+ function show({tone},index){
+  if(active===index)return
+  const previous=active
+  active=index
+  Array.from(tabs.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+  panel.dataset.tone=tone
+  const [cover,rows]=views[index]
   panel.replaceChildren(cover,rows)
+  if(previous<0 || matchMedia('(prefers-reduced-motion: reduce)').matches || !cover.animate)return
+  const direction=index>previous?-1:1
+  for(const [node,offset,ms] of [[cover.lastChild,24,195],[cover.firstChild,12,150],[rows,10,155]]){
+   motions.get(node)?.cancel()
+   motions.set(node,node.animate([{opacity:.55,transform:'translateX('+direction*offset+'px)'},{opacity:1,transform:'translateX(0)'}],
+    {duration:ms,easing:'cubic-bezier(.2,.75,.24,1)'}))
+  }
  }
  services.forEach((s,i)=>tabs.append(D('button',{type:'button',title:s.name,'aria-label':s.name,onclick:()=>show(s,i)},E('span','pass-icon',logo(s.p),I('check')),D('bdi',{dir:'ltr'},s.name.replace(' Premium','')))))
  show(services[0],0)
