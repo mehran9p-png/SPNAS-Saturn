@@ -57,7 +57,7 @@ function readTheme(){return readLocal('theme','dark')==='light'?'light':'dark'}
 function applyTheme(){
  document.documentElement.dataset.theme=theme;
  $('meta[name=color-scheme]').content=theme;
- $('meta[name=theme-color]').content=theme==='light'?'#fbfaff':'#0e0d18';
+ $('meta[name=theme-color]').content=theme==='light'?'#eef6f6':'#091b1e';
 }
 theme=readTheme();
 applyTheme();
@@ -96,7 +96,7 @@ function currentPath() { let h = location.hash.slice(1).replace(/^\//, ''); if (
     return h; let m = location.pathname.slice(storefrontBase.length).match(/^\/(product|blog)\/([^/]+)\/?$/); return m ? (m[1] === 'blog' ? 'article' : 'product') + '/' + m[2] : 'home'; }
 function requireUser() { if (db.user)
     return true; backTo = currentPath(); go('login'); return false; }
-function brand() { return D('a', { class: 'brand', href: '#/home', 'aria-label': db.settings.brand + '، صفحه اصلی' }, D('img', { src: '/assets/art/mark.svg?v=1.6.0', alt: '', width: 38, height: 38 }), D('span', {}, D('strong', {}, db.settings.brand || 'SPNAS'), D('small', { class: 'english' }, 'DIGITAL STORE'))); }
+function brand() { return D('a', { class: 'brand', href: '#/home', 'aria-label': db.settings.brand + '، صفحه اصلی' }, D('img', { src: '/assets/art/mark.svg?v=storm1', alt: '', width: 38, height: 38 }), D('span', {}, D('strong', {}, db.settings.brand || 'SPNAS'), D('small', { class: 'english' }, 'DIGITAL STORE'))); }
 function updateThemeIcons(){
  for(const button of document.querySelectorAll('.theme-toggle,.mobile-theme')){
   button.querySelector('svg')?.replaceWith(I(theme==='light'?'moon':'sun'));
@@ -444,7 +444,7 @@ function subscriptionPicker(products){
  if(!services.length)return null
  const tabs=D('div',{class:'pass-tabs',role:'group','aria-label':'انتخاب سرویس'})
  const panel=D('div',{class:'pass-panel','aria-live':'polite'})
- const picker=E('section','pass-shop',sect('بسته‌های اشتراک',null,A('همه سرویس‌ها','catalog','textlink','arrow')),tabs,panel)
+ const picker=E('section','pass-shop',sect('بسته‌های اشتراک',null,A('همه سرویس‌ها','catalog','textlink','arrow')),E('div','pass-dock',tabs,panel))
  function show({p,name,tone},index){
   Array.from(tabs.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
   const all=visibleVariants(p)
@@ -468,7 +468,7 @@ function subscriptionPicker(products){
   }
   panel.replaceChildren(cover,rows)
  }
- services.forEach((s,i)=>tabs.append(D('button',{type:'button',title:s.name,'aria-label':s.name,onclick:()=>show(s,i)},logo(s.p),D('bdi',{dir:'ltr'},s.name))))
+ services.forEach((s,i)=>tabs.append(D('button',{type:'button',title:s.name,'aria-label':s.name,onclick:()=>show(s,i)},logo(s.p),D('bdi',{dir:'ltr'},s.name.replace(' Premium','')))))
  show(services[0],0)
  return picker
 }
