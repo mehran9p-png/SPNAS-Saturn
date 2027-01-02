@@ -1495,3 +1495,22 @@ body .landing>#hero-results:not([hidden]){position:static;max-height:112px;margi
 }
 
 main img.art[src$="scene-apple-music.webp"]{object-fit:contain;background:radial-gradient(ellipse at center,#563164,#211b39 70%);padding:8px}
+
+/* Real20 — keep keyboard focus inside scrollable cards and mobile targets usable. */
+.cart-tools h2{margin:0;font-size:1.04rem}
+.cart-tools .clear-basket{font-size:.84rem;padding:6px 12px;color:var(--bad)}
+:root[data-theme=dark] :is(.hint,.plan-meta,.order-hint,.muted){color:#c8c3d9}
+:is(#shell-head,#mobile-bar,dialog,main,footer) :is(button,a,summary,input,select,textarea):focus-visible{
+ outline:2px solid var(--focus);outline-offset:2px}
+:is(.itemcard,.suggestion,.bundle-option,.pass-row):focus-visible{outline-offset:-3px!important}
+#main :is(.qty button,.clear-basket,.save-plan,.plan-details,.catalog-filters button,.quiz-options button,.segmented button,.suggestion){
+ min-height:44px!important;min-width:44px}
+.order-text{line-height:1.9;overflow-wrap:anywhere}
+@media(max-width:420px){
+ .linecard .row .flex1{min-width:0;overflow-wrap:anywhere}
+ .linecard .spread{flex-wrap:wrap;gap:8px}
+ .linecard .qty{flex-shrink:0}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
