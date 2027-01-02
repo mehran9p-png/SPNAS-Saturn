@@ -1,4 +1,4 @@
-import {DatabaseSync} from 'node:sqlite';import fs from 'node:fs';import path from 'node:path';import {cats,items,posts,nextCategories,nextProducts} from './seed.mjs';
+import {DatabaseSync} from 'node:sqlite';import fs from 'node:fs';import path from 'node:path';import {installCatalog} from './seed.mjs';
 export const stamp=()=>Date.now();
 export function tx(db,fn){db.exec('BEGIN IMMEDIATE');try{let result=fn();db.exec('COMMIT');return result}catch(e){db.exec('ROLLBACK');throw e}}
 export function openDB(cfg){
@@ -8,7 +8,7 @@ export function openDB(cfg){
  let fn=path.join(realData,'store.sqlite');for(const file of [fn,fn+'-wal',fn+'-shm'])if(fs.lstatSync(file,{throwIfNoEntry:false})?.isSymbolicLink())throw Error('Database file symlinks are not supported.');
  let db=new DatabaseSync(fn);fs.chmodSync(fn,0o600);
  db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
- const version=db.prepare("PRAGMA user_version").get().user_version;if(version>6)throw Error('Database newer than app');
+ const version=db.prepare("PRAGMA user_version").get().user_version;if(version>7)throw Error('Database newer than app');
  if(version===0)tx(db,()=>{db.exec(`
  CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
  CREATE TABLE users(id INTEGER PRIMARY KEY,email TEXT NOT NULL UNIQUE COLLATE NOCASE,name TEXT NOT NULL,hash TEXT NOT NULL,role TEXT NOT NULL DEFAULT 'customer' CHECK(role IN('customer','admin')),created INTEGER NOT NULL);
@@ -32,9 +32,6 @@ export function openDB(cfg){
  CREATE TABLE limits(key TEXT PRIMARY KEY,n INTEGER NOT NULL,expires INTEGER NOT NULL);CREATE INDEX limits_exp ON limits(expires);
  PRAGMA user_version=1;`);
  for(let [k,v] of Object.entries({brand:'SPNAS',description:'فروشگاه ابزار و خدمات دیجیتال',supportEmail:'',supportPhone:'',about:'فروشگاه مستقل ابزارها و خدمات دیجیتال.',terms:'قیمت، نوع بسته و شرایط تحویل را پیش از ثبت سفارش بررسی کنید. برای پیگیری سفارش از تیکت استفاده کنید.',privacy:'اطلاعات حساب فروشگاه و سابقه سفارش برای پردازش سفارش و پشتیبانی نگهداری می‌شود. اطلاعات ورود به سرویس‌های دیگر را ارسال نکنید.'}))db.prepare('INSERT INTO settings VALUES(?,?)').run(k,v);
- for(let [slug,name,icon] of cats)db.prepare('INSERT INTO categories(slug,name,icon)VALUES(?,?,?)').run(slug,name,icon);
- for(let [slug,name,cat,icon,desc,variants] of items){let c=db.prepare('SELECT id FROM categories WHERE slug=?').get(cat).id;let p=db.prepare('INSERT INTO products(slug,name,description,category_id,icon,featured)VALUES(?,?,?,?,?,?)').run(slug,name,desc,c,icon,cat==='ai'?1:0).lastInsertRowid;for(let [n,pr,g] of variants)db.prepare('INSERT INTO variants(product_id,name,grp,price,description,terms,faq)VALUES(?,?,?,?,?,?,?)').run(p,n,g,pr,'اطلاعات اولیه و قیمت نمونه؛ مدیر فروشگاه باید مشخصات واقعی را تأیید کند.','شرایط تحویل و بازگشت وجه باید پیش از فروش نهایی مشخص شود.','چطور پیگیری کنم؟ از بخش سفارش‌ها و پشتیبانی حساب خود استفاده کنید.')}
- for(let a of posts)db.prepare('INSERT INTO articles(slug,title,summary,body)VALUES(?,?,?,?)').run(...a);
  });if(version<2)tx(db,()=>db.exec("ALTER TABLE orders ADD COLUMN delivery_note TEXT NOT NULL DEFAULT ''; PRAGMA user_version=2;"));
  if(version<3)tx(db,()=>db.exec(`
  ALTER TABLE variants ADD COLUMN duration TEXT NOT NULL DEFAULT '';
@@ -45,28 +42,7 @@ export function openDB(cfg){
  ALTER TABLE order_items ADD COLUMN details TEXT NOT NULL DEFAULT '';
  PRAGMA user_version=3;`));
  if(version<4)tx(db,()=>db.exec("UPDATE settings SET value='SPNAS' WHERE key='brand' AND value='نوا مارکت'; PRAGMA user_version=4;"));
- // Only apply sample catalog visibility defaults to a brand new database.
- if(version<5)tx(db,()=>{
- if(version===0)db.exec(`
- UPDATE categories SET active=0 WHERE slug IN ('console','mobile','pc','xbox');
- UPDATE products SET active=0 WHERE category_id IN (SELECT id FROM categories WHERE slug IN ('console','mobile','pc','xbox'));
- `);
- db.exec('PRAGMA user_version=5');
- });
- if(version<6)tx(db,()=>{
-  const addCategory=db.prepare('INSERT INTO categories(slug,name,icon) VALUES(?,?,?) ON CONFLICT(slug) DO NOTHING');
-  for(const category of nextCategories)addCategory.run(...category);
-  const addProduct=db.prepare(`INSERT INTO products(slug,name,category_id,icon,description)
-    VALUES(?,?,(SELECT id FROM categories WHERE slug=?),?,?)
-    ON CONFLICT(slug) DO NOTHING RETURNING id`);
-  const addPlan=db.prepare(`INSERT INTO variants(product_id,name,grp,price,duration,description,terms,faq)
-    VALUES(?,?,'بسته‌های پایه',?,?,'','','')`);
-  for(const [slug,name,category,icon,description,plans] of nextProducts){
-   const row=addProduct.get(slug,name,category,icon,description);
-   if(row)for(const plan of plans)addPlan.run(row.id,...plan);
-  }
-  db.exec('PRAGMA user_version=6');
- });
+ if(version<7)tx(db,()=>{installCatalog(db,version===0);db.exec('PRAGMA user_version=7')});
  db.exec('CREATE TABLE IF NOT EXISTS signup_codes(id TEXT PRIMARY KEY,hash TEXT NOT NULL,expires INTEGER NOT NULL)');
  return db}
 export function audit(db,user,action,target){db.prepare('INSERT INTO audit(actor,action,target,created)VALUES(?,?,?,?)').run(user?.id||null,action,String(target),stamp())}

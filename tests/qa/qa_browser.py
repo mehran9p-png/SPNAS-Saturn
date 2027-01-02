@@ -44,7 +44,7 @@ def audit(page, base, size, screens=None):
         page.screenshot(path=screens/f'light-{size[0]}.png')
     page.get_by_role('button',name='فعال کردن حالت تیره').filter(visible=True).first.click()
     expect(page.locator('html')).to_have_attribute('data-theme','dark')
-    for pathname, heading in [('/product/chatgpt','اشتراک ChatGPT'),('/blog/choose-plan','چطور بسته مناسب را انتخاب کنیم؟')]:
+    for pathname, heading in [('/product/chatgpt','اشتراک ChatGPT'),('/blog/choose-plan','چطور اشتراک مناسب را انتخاب کنم؟')]:
         response=page.goto(base+pathname,wait_until='networkidle')
         assert response.status==200
         assert response.headers['x-robots-tag']=='noindex, nofollow'
@@ -62,30 +62,41 @@ def audit(page, base, size, screens=None):
     ready(page)
     group = page.get_by_test_id('variant-group')
     choice = page.get_by_test_id('variant-choice')
-    group.first.wait_for()
-    assert group.count()==3
-    assert choice.count()==7
-    group.nth(1).click()
-    assert choice.count()==7
-    group.nth(2).click()
-    assert choice.count()==4
-    group.nth(0).click()
-    search = page.get_by_test_id('variant-search')
-    search.fill('Pro')
-    assert choice.count()==3
+    choice.first.wait_for()
+    assert group.count()==0 and choice.count()==1
+    assert choice.first.is_checked()
+    # Keep group switching and long-list search coverage on an isolated UI fixture.
+    page.evaluate("""() => {
+        const original=findProduct('chatgpt');
+        const fixture={...original,slug:'qa-groups',variants:Array.from({length:18},(_,i)=>({
+          ...original.variants[0],id:1000+i,name:(i<3?'Match ':'Plan ')+i,group:'Group '+Math.floor(i/7)
+        }))};
+        db.products.push(fixture);
+        location.hash='/product/qa-groups';
+    }""")
+    expect(group).to_have_count(3)
+    for i,count in [(0,7),(1,7),(2,4),(0,7)]:
+        group.nth(i).click()
+        expect(choice).to_have_count(count)
+    search=page.get_by_test_id('variant-search')
+    search.fill('Match')
+    expect(choice).to_have_count(3)
     search.clear()
-    assert choice.count()==7
-    radio = page.get_by_role('radio')
+    expect(choice).to_have_count(7)
+    page.goto(base+'/?qa=real#/product/gemini')
+    expect(choice).to_have_count(2)
+    radio=page.get_by_role('radio')
     radio.nth(1).focus()
     page.keyboard.press('Space')
     assert radio.nth(1).is_checked()
     assert radio.nth(1).evaluate('e=>e===document.activeElement')
+    expect(page.locator('.price-big')).to_contain_text('۸۱۰٬۰۰۰')
     if screens and size[0] in (390,1440):
         page.screenshot(path=screens/f'product-{size[0]}.png')
     page.get_by_test_id('add-to-cart').click()
     page.get_by_test_id('cart-link').click()
     ready(page)
-    assert page.get_by_text('ChatGPT Go',exact=False).count()>=1
+    assert page.get_by_text('Gemini Pro',exact=False).count()>=1
     no_overflow(page,(size,'cart with plan'))
     if screens and size[0] in (390,1440):
         page.screenshot(path=screens/f'cart-{size[0]}.png')
@@ -138,7 +149,7 @@ def journey(page,base,screens):
     page.locator('.plan-details').first.click()
     dialog=page.get_by_role('dialog')
     expect(dialog).to_be_visible()
-    for label in ['توضیحات','شرایط','پرسش‌ها']:
+    for label in ['توضیحات','شرایط','ضمانت']:
         expect(dialog.get_by_text(label,exact=True)).to_be_visible()
     page.keyboard.press('Escape')
     page.get_by_role('button',name='دیدگاه‌ها',exact=True).click()

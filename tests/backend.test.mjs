@@ -9,7 +9,18 @@ test('HTTP storefront lifecycle on disposable persisted database',async t=>{
  execFileSync(process.execPath,['scripts/admin.mjs','create-admin','--email','admin@example.test','--name','مدیر تست'],{cwd:root,env:{...process.env,DATA_DIR:dir,NOVA_ADMIN_PASSWORD:adminPwd,NODE_ENV:'test'}});
  const a=await makeApp(cfg);a.server.listen(0,'127.0.0.1');await once(a.server,'listening');const base='http://127.0.0.1:'+a.server.address().port;const user=browser(base),other=browser(base),admin=browser(base);let variant,orderId,items,key,orderTotal,ticketId,oldCookie;const pw=randomUUID()+'Pw';
  t.after(async()=>{a.server.closeAllConnections();await new Promise(r=>a.server.close(r));await fs.rm(dir,{recursive:true,force:true})});
- await t.test('healthy start, sample catalog and 18 distinct ChatGPT variants',async()=>{assert.equal((await user.get('/api/health')).ok,true);let r=await user.get('/api/bootstrap');assert.equal(r.status,200);assert.equal(r.settings.paymentMode,'demo');assert.equal(r.user,null);assert.match(r.headers.get('set-cookie'),/HttpOnly/);let chat=r.products.find(x=>x.slug==='chatgpt');assert.equal(chat.variants.length,18);assert.equal(r.settings.brand,'SPNAS');assert.equal(r.categories.length,13);assert.ok(!r.categories.some(c=>['console','mobile','pc','xbox'].includes(c.slug)));assert.ok(r.articles.length>=4);variant=chat.variants[0];items=[{variantId:variant.id,quantity:2}];orderTotal=variant.price*2});
+ await t.test('healthy start, confirmed catalog, durations and inquiry-only products',async()=>{assert.equal((await user.get('/api/health')).ok,true);let r=await user.get('/api/bootstrap');assert.equal(r.status,200);assert.equal(r.settings.paymentMode,'demo');assert.equal(r.user,null);assert.match(r.headers.get('set-cookie'),/HttpOnly/);let chat=r.products.find(x=>x.slug==='chatgpt');assert.equal(chat.variants.length,1);
+ assert.equal(r.settings.demoCatalog,false);
+ assert.equal(r.products.length,10);
+ assert.deepEqual(r.categories.map(c=>c.name),['هوش مصنوعی','موسیقی','گیم','محصول']);
+ assert.deepEqual(Object.fromEntries(r.products.map(p=>[p.slug,p.variants.map(v=>[v.name,v.price,v.duration])])),{
+  chatgpt:[['اشتراک ماهانه',1200000,'یک ماه']],gemini:[['Gemini Plus',500000,'یک ماه'],['Gemini Pro',810000,'یک ماه']],
+  claude:[],perplexity:[],spotify:[],roblox:[],
+  'youtube-premium':[['اشتراک ماهانه',300000,'یک ماه']],
+  'apple-music':[['ترکیه',600000,'دو ماه'],['آمریکا',700000,'دو ماه']],
+  surfshark:[['دوماهه',580000,'دو ماه']],windscribe:[['یک‌ساله',1760000,'یک سال']]
+ });
+ assert.equal(r.settings.brand,'SPNAS');assert.equal(r.categories.length,4);assert.ok(!r.categories.some(c=>['console','mobile','pc','xbox'].includes(c.slug)));assert.ok(r.articles.length>=4);variant=chat.variants[0];items=[{variantId:variant.id,quantity:2}];orderTotal=variant.price*2});
  await t.test('signup/login CSRF, origin guard, session rotation and role isolation',async()=>{let pre=user.cookie();assert.equal((await user.post('/api/register',{},{'x-csrf-token':''})).status,403);assert.equal((await user.post('/api/register',{},{origin:'https://elsewhere.test'})).status,403);let result=await user.post('/api/register',{email:'Buyer@example.test',name:'کاربر اول',password:pw,role:'admin'});assert.equal(result.status,201);assert.equal(result.user.role,'customer');assert.equal(result.user.email,'buyer@example.test');assert.notEqual(user.cookie(),pre);assert.equal((await user.get('/api/admin/summary')).status,403);
  await other.get('/api/session');await other.post('/api/register',{email:'other@example.test',name:'کاربر دوم',password:pw});await admin.get('/api/session');assert.equal((await admin.post('/api/login',{email:'admin@example.test',password:adminPwd})).user.role,'admin');assert.equal((await admin.get('/api/admin/summary')).summary.users,3)});
  await t.test('order pricing, required quote, idempotency, ownership',async()=>{key=randomUUID();let proto={items,idempotencyKey:key};assert.equal((await user.post('/api/orders',proto)).status,422);assert.equal((await user.post('/api/orders',{...proto,expectedTotal:orderTotal-1})).status,409);let r=await user.post('/api/orders',{...proto,expectedTotal:orderTotal,total:1,items:items.map(x=>({...x,price:1}))});assert.equal(r.status,201);orderId=r.order.id;assert.equal(r.order.total,orderTotal);assert.equal(r.order.status,'pending_payment');assert.equal(r.order.items[0].lineTotal,orderTotal);assert.equal((await user.post('/api/orders',{...proto,expectedTotal:orderTotal})).order.id,orderId);assert.equal((await user.post('/api/orders',{...proto,items:[{variantId:variant.id,quantity:3}],expectedTotal:orderTotal})).status,409);assert.equal((await other.get('/api/orders/'+orderId)).status,404);assert.equal((await other.post('/api/orders/'+orderId+'/payment')).status,404);assert.equal((await user.get('/api/orders')).orders.length,1)});
@@ -34,7 +45,7 @@ test('SSR links, noindex gates, static font HEAD and restart persistence',async 
  async function close(){const s=running;running=null;s.closeAllConnections();await new Promise(r=>s.close(r))}
  let base=await start({});let headers=(await fetch(base+'/',{method:'HEAD'})).headers;assert.match(headers.get('x-robots-tag'),/noindex/);
  let page=await fetch(base+'/product/chatgpt');assert.equal(page.status,200);assert.match(await page.text(),/<link rel="canonical"[^>]+product\/chatgpt/);
- page=await fetch(base+'/blog/choose-plan');assert.match(await page.text(),/<h1>چطور بسته مناسب را انتخاب کنیم/);
+ page=await fetch(base+'/blog/choose-plan');assert.match(await page.text(),/<h1>چطور اشتراک مناسب را انتخاب کنم/);
  assert.equal((await fetch(base+'/product/unknown-nova-product')).status,404);assert.match(await (await fetch(base+'/robots.txt')).text(),/^Disallow: \/$/m);assert.doesNotMatch(await (await fetch(base+'/sitemap.xml')).text(),/<loc>/);
  // Keep the complete HEAD contract on every font shipped by the storefront.
  for(const file of ['pari-regular.woff2','pari-bold.woff2','spnas-display.woff']){
@@ -94,17 +105,33 @@ test('v4 migration preserves merchant visibility and a pre-upgrade backup restor
  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
  const cfg=config({DATA_DIR:dir});
  let db=openDB(cfg);
- db.exec("UPDATE categories SET active=1 WHERE slug='console'; PRAGMA user_version=4;");
+ db.exec("INSERT INTO categories(slug,name,icon,active) VALUES('console','کنسول','x',1); PRAGMA user_version=4;");
  db.close();
  const copy=path.join(dir,'previous.sqlite');
  execFileSync(process.execPath,['scripts/backup.mjs',copy],{cwd:root,env:{DATA_DIR:dir}});
  db=openDB(cfg);
  assert.equal(db.prepare("SELECT active FROM categories WHERE slug='console'").get().active,1);
- assert.equal(db.prepare("PRAGMA user_version").get().user_version,6);
+ assert.equal(db.prepare("PRAGMA user_version").get().user_version,7);
  db.close();
  const {DatabaseSync}=await import('node:sqlite');
  const restored=new DatabaseSync(copy,{readOnly:true});
  assert.equal(restored.prepare('PRAGMA user_version').get().user_version,4);
  assert.equal(restored.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
  restored.close();
+});
+
+test('Pages export is deterministic, uses confirmed pricing and cannot enable payments',()=>{
+ const snapshot=()=>JSON.parse(execFileSync(process.execPath,['scripts/export-catalog.mjs'],{cwd:root,encoding:'utf8'}));
+ const data=snapshot();
+ assert.deepEqual(snapshot(),data);
+ assert.equal(data.settings.checkoutEnabled,false);
+ assert.equal(data.settings.paymentMode,'disabled');
+ assert.equal(data.settings.demoCatalog,false);
+ assert.equal(data.settings.registrationEnabled,false);
+ assert.equal(data.user,null);
+ const offers=data.products.flatMap(p=>p.variants);
+ assert.equal(offers.length,8);
+ assert.equal(new Set(offers.map(v=>v.id)).size,8);
+ assert.ok(offers.every(v=>v.id>100 && !v.listPrice && v.warranty.includes('روز آخر') && v.delivery.includes('۱٫۵')));
+ assert.doesNotMatch(JSON.stringify(data),/نمونه|ChatGPT (Go|Plus|Pro|Business)/);
 });

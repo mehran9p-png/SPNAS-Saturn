@@ -135,11 +135,12 @@ def order_request(v, n=2, key=None):
 def check_demo(base, admin=False):
     u, bootstrap = tenant(base,'one')
     other, _ = tenant(base,'two')
-    assert len(bootstrap['categories']) == 13
+    assert len(bootstrap['categories']) == 4
     assert not {'console','mobile','pc','xbox'}.intersection(c['slug'] for c in bootstrap['categories'])
-    assert len(bootstrap['products']) >= 10
+    assert len(bootstrap['products']) == 10
     assert bootstrap['articles']
-    assert len(next(p for p in bootstrap['products'] if p['slug']=='chatgpt')['variants']) == 18
+    assert len(next(p for p in bootstrap['products'] if p['slug']=='chatgpt')['variants']) == 1
+    assert sum(len(p['variants']) for p in bootstrap['products'])==8
     p0 = next(p for p in bootstrap['products'] if p['variants'])
     review_path = f"/api/products/{p0['id']}/reviews"
     assert u.ok('POST',review_path,{'rating':4,'body':'دیدگاه آزمایشی برای بررسی فرایند تأیید مدیر.'})['status']=='pending'
@@ -214,6 +215,7 @@ def check_demo(base, admin=False):
 def check_disabled(base):
     u, boot = tenant(base,'disabled')
     assert boot['settings']['paymentMode']=='disabled'
+    assert boot['settings']['checkoutEnabled'] is False
     oid = u.ok('POST','/api/orders',order_request(first_variant(boot),1))['order']['id']
     u.rejected('POST',f'/api/orders/{oid}/payment',{},(400,403,409,422,503))
     assert u.ok('GET',f'/api/orders/{oid}')['order']['status']=='pending_payment'

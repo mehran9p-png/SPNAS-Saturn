@@ -1,41 +1,46 @@
-export const cats=[['ai','هوش مصنوعی','✳'],['console','بازی کنسول','◫'],['office','ابزارهای اداری','▤'],['mobile','بازی موبایل','◉'],['design','طراحی و گرافیک','✦'],['learning','یادگیری آنلاین','◧'],['developer','ابزار توسعه','{}'],['gift','کارت هدیه','◇'],['team','خدمات تیمی','◈'],['premium','اشتراک دیجیتال','✧'],['pc','بازی کامپیوتر','⌘'],['xbox','بازی ایکس‌باکس','✚'],['security','امنیت دیجیتال','⬡']];
-const unit=(name,price,group='بسته‌های پایه')=>[name,price,group];
-const chat=[...['Business تک‌کاربره','ChatGPT Go','ChatGPT Plus','ChatGPT Pro 5x','ChatGPT Pro 20x','ChatGPT Pro 50x','ChatGPT Business'].map((n,i)=>unit(n,[5600000,2900000,6500000,33000000,69517500,178250000,19607500][i])),...[250,500,1000,1500,2500,5000,10000].map((n,i)=>unit(n+' کردیت',[3921500,7486500,14616500,21746500,36006500,71656500,142956500][i],'اعتبار مصرف')), ...[6,10,15,20].map((n,i)=>unit(n+' دلار اعتبار API',[2495500,3921500,5704000,7486500][i],'بسته‌های API'))];
+export const cats=[['ai','هوش مصنوعی','✳'],['music','موسیقی','♫'],['games','گیم','◈'],['vpn','محصول','◇']];
+export const guarantee='ضمانت تا روز آخر؛ در صورت قطع، فعال‌سازی مجدد یا جایگزینی';
+export const delivery='معمولاً ۱۰ دقیقه تا ۱٫۵ ساعت';
+const ip='آی‌پی ثابت، مناسب ترید';
+const apple='فعال‌سازی روی Apple ID خودتان؛ قابل استفاده در اندروید با Gmail';
 export const items=[
- ['chatgpt','اشتراک ChatGPT','ai','AI','بسته‌های دستیار نوشتن، تحلیل و برنامه‌نویسی را بر پایه نوع مصرف مقایسه کنید.',chat],
- ['gemini','اشتراک Gemini','ai','✦','ابزار چندرسانه‌ای برای کار با متن، تصویر و داده.',[unit('بسته شخصی',800000),unit('بسته حرفه‌ای',2400000)]],
- ['claude','اشتراک Claude','ai','✳','محیط گفتگو و تحلیل اسناد برای کارهای پژوهشی.',[unit('بسته شخصی',1000000),unit('بسته تیمی',3000000)]],
- ['perplexity','اشتراک Perplexity','ai','P','جست‌وجو و پژوهش با منابع قابل پیگیری.',[unit('بسته ماهانه',750000)]],
- ['console-credit','اعتبار بازی کنسول','console','◫','برای برنامه‌ریزی بودجه بازی و خرید محتوای دیجیتال.',[unit('بسته پایه',950000)]],
- ['office-tools','ابزارهای کار اداری','office','▤','مجموعه‌ای برای تولید سند، جدول و ارائه.',[unit('شخصی',980000),unit('تیمی',2300000)]],
- ['mobile-game','بسته بازی موبایل','mobile','◉','نمونه محصول برای گروه سرگرمی موبایل.',[unit('اعتبار کوچک',400000),unit('اعتبار متوسط',850000)]],
- ['design-kit','بسته طراحی گرافیک','design','✦','مجموعه ابزار و منابع طراحی مستقل.',[unit('بسته استودیو',1350000)]],
- ['learning-pass','دسترسی آموزش آنلاین','learning','◧','دسترسی به محتوای آموزشی منتخب فروشگاه.',[unit('ماهانه',520000),unit('سه‌ماهه',1380000)]],
- ['api-tools','خدمات توسعه و API','developer','{}','بسته راهنمای راه‌اندازی و استفاده از ابزارهای توسعه.',[unit('مشاوره پایه',540000),unit('بسته توسعه',1250000)]],
- ['digital-card','کارت هدیه دیجیتال','gift','◇','نمونه کارت هدیه با ارزش مشخص و محدودیت منطقه.',[unit('کارت پایه',500000),unit('کارت بزرگ',1000000)]],
- ['team-setup','راه‌اندازی فضای تیمی','team','◈','راهنمای راه‌اندازی سازمانی و مدیریت اعضا.',[unit('بسته شروع',1550000)]],
- ['digital-pass','اشتراک ابزار دیجیتال','premium','✧','ابزارهای بهره‌وری برای کارهای روزانه.',[unit('یک‌ماهه',650000)]],
- ['pc-game','محتوای بازی رایانه','pc','⌘','نمونه محصول بازی برای کاتالوگ رایانه شخصی.',[unit('نسخه پایه',799000)]],
- ['xbox-pass','اعتبار بازی ایکس‌باکس','xbox','✚','نمونه بسته قابل ویرایش برای خدمات کنسولی.',[unit('بسته آغاز',890000)]],
- ['security-kit','بسته آموزش امنیت','security','⬡','چک‌لیست و آموزش کاربردی برای حفاظت حساب.',[unit('بسته راهنما',360000)]]
+ ['chatgpt','اشتراک ChatGPT','ai','AI','نوشتن، تحلیل و برنامه‌نویسی',[['اشتراک ماهانه',1200000,'یک ماه']]],
+ ['gemini','اشتراک Gemini','ai','AI','تصویر و تحلیل داده',[['Gemini Plus',500000,'یک ماه'],['Gemini Pro',810000,'یک ماه']]],
+ ['claude','اشتراک Claude','ai','AI','تحلیل سند و کدنویسی',[]],
+ ['perplexity','اشتراک Perplexity','ai','AI','جست‌وجو با ذکر منابع',[]],
+ ['spotify','اشتراک Spotify Premium','music','♫','موسیقی و پادکست',[]],
+ ['apple-music','اشتراک Apple Music','music','♫',apple,[['ترکیه',600000,'دو ماه'],['آمریکا',700000,'دو ماه']]],
+ ['youtube-premium','اشتراک YouTube Premium','music','▷','ویدیو و موسیقی',[['اشتراک ماهانه',300000,'یک ماه']]],
+ ['roblox','اعتبار Roblox','games','◈','استعلام اعتبار بازی',[]],
+ ['surfshark','اشتراک Surfshark','vpn','◇',ip,[['دوماهه',580000,'دو ماه']]],
+ ['windscribe','اشتراک Windscribe','vpn','◇',ip,[['یک‌ساله',1760000,'یک سال']]]
 ];
+export const inquiries=items.filter(row=>!row[5].length).map(row=>row[0]);
 export const posts=[
- ['choose-plan','چطور بسته مناسب را انتخاب کنیم؟','سه معیار برای انتخاب اشتراک','قبل از خرید، سه موضوع را یادداشت کنید: کار اصلی، تعداد دفعات استفاده و سقف بودجه.\n\nبسته‌ها را فقط بر اساس نام مقایسه نکنید. توضیح تحویل، زمان اعتبار و محدودیت جغرافیایی هر محصول را بخوانید.\n\nاگر نیاز هنوز روشن نیست، با یک دوره کوتاه شروع کنید و بر اساس استفاده واقعی تصمیم بگیرید.'],
- ['api-vs-subscription','اشتراک و اعتبار API یکی نیستند','راهنمای کوتاه ابزارهای توسعه','اشتراک معمولاً اجازه استفاده از یک برنامه را می‌دهد. اعتبار API برای استفاده برنامه‌نویسی و مصرف محاسبه‌شده کاربرد دارد.\n\nپیش از سفارش، نام محصول و نوع مصرف را بررسی کنید. فعال بودن اشتراک لزوماً به معنای داشتن موجودی API نیست.'],
- ['safe-digital-purchase','خرید دیجیتال بدون به خطر انداختن حساب','چه اطلاعاتی را نباید ارسال کرد؟','پیش از سفارش نشانی فروشگاه و شرایط فروش را بررسی کنید.\n\nرمز حساب، کد یک‌بارمصرف، کلید API یا توکن نشست را به فروشنده ندهید. برای دریافت کالا از مسیر تحویل مجاز و امن استفاده کنید.\n\nرسید و شماره سفارش را نگه دارید و برای رفع ابهام تیکت همان سفارش را باز کنید.'],
- ['order-tracking','سفارش من در چه مرحله‌ای است؟','معنای وضعیت‌های یک سفارش','در انتظار پرداخت یعنی سفارش ایجاد شده، اما پرداخت تأیید نشده است. سفارش پرداخت‌شده می‌تواند برای آماده‌سازی به مرحله پردازش برود.\n\nپس از انجام تعهدات فروشنده، وضعیت تحویل ثبت می‌شود. در صورت ابهام شماره سفارش را در تیکت ذکر کنید.']
+ ['choose-plan','چطور اشتراک مناسب را انتخاب کنم؟','کاربرد، مدت و بودجه را مقایسه کنید.','از بخش انتخاب هوشمند شروع کنید. مدت هر بسته را کنار قیمت کل آن بخوانید. برای سفارش، بسته را به سبد اضافه کنید و خلاصه را در تلگرام بفرستید.'],
+ ['api-vs-subscription','کدام منطقه برای Apple Music مناسب است؟','کشور حساب را پیش از انتخاب بررسی کنید.',apple+'. کشور بسته باید با منطقهٔ Apple ID یکی باشد. پیش از سفارش ترکیه یا آمریکا، کشور حساب را در تنظیمات بررسی کنید.'],
+ ['safe-digital-purchase','چطور از حسابم محافظت کنم؟','اطلاعات حساس را در پیام سفارش ننویسید.','نام سرویس، بسته و مدت را ارسال کنید. رمز عبور، کد ورود و اطلاعات نشست را در پیام نفرستید.'],
+ ['order-tracking','چطور سفارشم را پیگیری کنم؟','پشتیبانی و سفارش در تلگرام','پس از ارسال خلاصه، سفارش را در همان گفتگو با @vaslkar پیگیری کنید. زمان فعال‌سازی '+delivery+' است. '+guarantee+' انجام می‌شود.']
 ];
-
-// Additive v6 seed, shared by fresh installs and existing shops.
-export const nextCategories = [
- ['music','موسیقی','♫'], ['video','ویدیو','▷'], ['vpn','وی‌پی‌ان','◇'], ['games','بازی','◈']
-];
-export const nextProducts = [
- ['apple-music','اشتراک Apple Music','music','موسیقی','انتخاب منطقهٔ ترکیه یا آمریکا.',[
-  ['دوماهه ترکیه',600000,'دو ماه'],['دوماهه آمریکا',700000,'دو ماه']]],
- ['youtube-premium','اشتراک YouTube Premium','video','ویدیو','اشتراک یک‌ماههٔ یوتیوب پریمیوم.',[['یک‌ماهه',300000,'یک ماه']]],
- ['surfshark','اشتراک Surfshark','vpn','VPN','اشتراک دوماههٔ سرف‌شارک.',[['دوماهه',580000,'دو ماه']]],
- ['windscribe','اشتراک Windscribe','vpn','VPN','اشتراک یک‌سالهٔ ویندسکرایب.',[['یک‌ساله',1760000,'یک سال']]],
- ['spotify','اشتراک Spotify Premium','music','♫','برای استعلام با فروشگاه تماس بگیرید.',[]],
- ['roblox','اعتبار Roblox','games','◈','برای استعلام با فروشگاه تماس بگیرید.',[]]
-];
+// Replace only the original demo installation. Never rewrite historical order snapshots.
+export function installCatalog(db,fresh){
+ if(!fresh){
+  const legacy=db.prepare("SELECT count(*) n FROM variants v JOIN products p ON p.id=v.product_id WHERE p.slug='chatgpt' AND v.description LIKE '%قیمت نمونه%'").get();
+  if(legacy.n!==18)return;
+  db.exec(`UPDATE products SET active=0 WHERE slug IN ('office-tools','design-kit','learning-pass','api-tools','digital-card','team-setup','digital-pass','security-kit');
+    UPDATE categories SET active=0 WHERE slug IN ('office','design','learning','developer','gift','team','security','premium','video');
+    UPDATE variants SET active=0 WHERE product_id IN (SELECT id FROM products WHERE slug IN ('office-tools','design-kit','learning-pass','api-tools','digital-card','team-setup','digital-pass','security-kit'));`);
+ }
+ for(const cat of cats)db.prepare('INSERT INTO categories(slug,name,icon) VALUES(?,?,?) ON CONFLICT(slug) DO UPDATE SET name=excluded.name').run(...cat);
+ let id=Math.max(100,db.prepare('SELECT coalesce(max(id),0) n FROM variants').get().n);
+ for(const [slug,name,cat,icon,desc,plans] of items){
+  const p=db.prepare(`INSERT INTO products(slug,name,category_id,icon,description,featured)
+   VALUES(?,?,(SELECT id FROM categories WHERE slug=?),?,?,?) ON CONFLICT(slug) DO UPDATE SET
+   category_id=excluded.category_id,description=excluded.description,name=excluded.name RETURNING id`).get(slug,name,cat,icon,desc,Number(cat==='ai'));
+  db.prepare('UPDATE variants SET active=0 WHERE product_id=?').run(p.id);
+  for(const [label,price,duration] of plans)db.prepare(`INSERT INTO variants(id,product_id,name,grp,price,duration,description,terms,faq,warranty,delivery)
+   VALUES(?,?,?,'بسته‌های پایه',?,?,?,?,'',?,?)`).run(++id,p.id,label,price,duration,desc,'زمان فعال‌سازی '+delivery+' است.',guarantee,delivery);
+ }
+ for(const post of posts)db.prepare('INSERT INTO articles(slug,title,summary,body) VALUES(?,?,?,?) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,summary=excluded.summary,body=excluded.body').run(...post);
+ db.prepare("UPDATE settings SET value=? WHERE key='terms'").run(guarantee+' انجام می‌شود. سفارش و پشتیبانی در تلگرام @vaslkar');
+}

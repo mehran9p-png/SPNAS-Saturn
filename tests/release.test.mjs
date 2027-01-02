@@ -56,7 +56,8 @@ test('equal totals with changed lines, key replay, and exact page boundary',asyn
  const {db,cfg}=await setup(t),who={id:1};
  const rows=db.prepare('SELECT id,price FROM variants ORDER BY id LIMIT 2').all();
  const b={idempotencyKey:'release-order',expectedTotal:rows[0].price+rows[1].price,items:rows.map(x=>({variantId:x.id,quantity:1,expectedUnitPrice:x.price}))};
- db.exec('UPDATE variants SET price=price+1 WHERE id=1; UPDATE variants SET price=price-1 WHERE id=2');
+ const change=db.prepare('UPDATE variants SET price=price+? WHERE id=?');
+ change.run(1,rows[0].id);change.run(-1,rows[1].id);
  assert.throws(()=>createOrder(db,cfg,who,b),{code:'price_changed'});
  b.items[0].expectedUnitPrice++;b.items[1].expectedUnitPrice--;
  createOrder(db,cfg,who,b);

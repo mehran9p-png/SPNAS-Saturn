@@ -1,3 +1,4 @@
+import {cats,inquiries} from './seed.mjs';
 import {digest,text,slug,media,integer,bit,fail} from './security.mjs';import {audit,tx} from './db.mjs';
 export const quoteVersion = v => digest(JSON.stringify([v.name,v.price,v.duration,v.accessType,v.delivery,v.warranty,v.terms]));
 const publicKeys=['brand','description','supportEmail','supportPhone','about','terms','privacy'];
@@ -24,6 +25,10 @@ const singular={products:'product',variants:'variant',categories:'category',arti
 export const catalogKinds=Object.keys(specs);
 function shape(kind,row){let r=rename(row,specs[kind]);return r?{id:row.id,...r}:null}
 export function getCatalog(db,all=false){let categories=db.prepare('SELECT * FROM categories '+(all?'':'WHERE active=1')+' ORDER BY id').all().map(r=>shape('categories',r));
+ if(!all){
+  const rank=c=>cats.findIndex(([key])=>key===c.slug);
+  categories.sort((a,b)=>(rank(a)<0?Infinity:rank(a))-(rank(b)<0?Infinity:rank(b)));
+ }
  let products=db.prepare('SELECT p.* FROM products p JOIN categories c ON p.category_id=c.id '+(all?'':'WHERE p.active=1 AND c.active=1')+' ORDER BY p.featured DESC,p.id').all().map(r=>({...shape('products',r),variants:[]}));
  let variants=db.prepare("SELECT * FROM variants "+(all?'':'WHERE active=1')+" ORDER BY id").all().map(r=>{const v=shape('variants',r);return {...v,quoteVersion:quoteVersion(v)}});
  if(!all){
@@ -36,8 +41,8 @@ export function getCatalog(db,all=false){let categories=db.prepare('SELECT * FRO
  }
  let lookup=new Map(products.map(p=>[p.id,p]));for(let v of variants)lookup.get(v.productId)?.variants.push(v);
  let articles=db.prepare('SELECT * FROM articles '+(all?'':'WHERE active=1')+' ORDER BY id DESC').all().map(r=>shape('articles',r));
- return{categories,products:all?products:products.filter(p=>p.variants.length),articles,...(all?{variants}:{})}}
-export function settings(db,cfg){return {...Object.fromEntries(db.prepare('SELECT key,value FROM settings WHERE key IN ('+publicKeys.map(()=>'?').join(',')+')').all(...publicKeys).map(r=>[r.key,r.value])),registrationEnabled:!cfg.production||!!cfg.registrationMailer,paymentMode:cfg.paymentMode,catalogConfirmed:cfg.checkoutApproved,checkoutEnabled:(!cfg.production||(cfg.checkoutApproved&&cfg.paymentMode==='provider')),demoCatalog:!cfg.checkoutApproved}}
+ return{categories,products:all?products:products.filter(p=>p.variants.length||inquiries.includes(p.slug)),articles,...(all?{variants}:{})}}
+export function settings(db,cfg){return {...Object.fromEntries(db.prepare('SELECT key,value FROM settings WHERE key IN ('+publicKeys.map(()=>'?').join(',')+')').all(...publicKeys).map(r=>[r.key,r.value])),registrationEnabled:!cfg.production||!!cfg.registrationMailer,paymentMode:cfg.paymentMode,catalogConfirmed:cfg.checkoutApproved,checkoutEnabled:(cfg.paymentMode==='demo'&&!cfg.production)||(cfg.checkoutApproved&&cfg.paymentMode==='provider'),demoCatalog:false}}
 export function changeSettings(db,cfg,user,b){const allowed={brand:80,description:400,supportEmail:254,supportPhone:40,about:8000,terms:12000,privacy:12000};const entries=Object.entries(b).filter(([k])=>Object.hasOwn(allowed,k));if(!entries.length)fail(422,'فیلدی برای تغییر مشخص نشده.');tx(db,()=>{checkOriginal(b,settings(db,cfg),entries.map(([k])=>k));for(const [k,v] of entries){const value=text(v,k==='brand'?1:0,allowed[k],k);if(k==='supportEmail'&&value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))fail(422,'ایمیل پشتیبانی معتبر نیست.');db.prepare('INSERT INTO settings(key,value)VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(k,value)}audit(db,user,'settings.update','store')});return {settings:settings(db,cfg)}}
 export function editCatalog(db,user,kind,idx,b){if(!Object.hasOwn(specs,kind))fail(404,'یافت نشد.');const spec=specs[kind], entries=[];
  for(const[k,[col,validate,def]]of Object.entries(spec)){if(Object.hasOwn(b,k))entries.push([col,validate(b[k])]);else if(!idx){if(def===undefined)fail(422,'فیلد '+k+' الزامی است.');entries.push([col,def])}}

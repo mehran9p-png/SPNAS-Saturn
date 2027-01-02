@@ -503,7 +503,7 @@ function mount(host,keys,{story=false,change=()=>{}}={}){
   const zoom=(home ? .79 : .88)*(1+Math.abs(smooth)*.24+-turn*.09)
   const grid=project(model,key,yaw,pitch,roll,zoom,t,0)
   const area=Math.min(w*.93,h),scale=area/size
-  const color=home?'#281047':full.classList.contains('clay')?'#ffd89d':inks[key]||'#c6a6ff'
+  const color=home?(inks[key]||inks.spnas):full.classList.contains('clay')?'#ffd89d':inks[key]||'#c6a6ff'
   for(let j=0;j<3;j++){let v=parseInt(color.slice(1+j*2,3+j*2),16)/255;tint[j]+=(v-tint[j])*(pause?1:ease)}
   const radius=area*.184,shock=(clock-pulse)*1.24
   let n=0
