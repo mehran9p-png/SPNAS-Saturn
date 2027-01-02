@@ -1387,8 +1387,8 @@ body .landing>#hero-results:not([hidden]){position:static;max-height:112px;margi
 }
 #shop-scroll{display:contents}
 @media(max-width:740px){
- body:has(#shop-scroll):not(:has(main[data-page=tour])){padding-bottom:0;overflow:hidden}
- #shop-scroll:not(:has(main[data-page=tour])){display:block;height:calc(100vh - var(--navspace));height:calc(100dvh - var(--navspace));overflow:auto;overscroll-behavior-y:contain;scroll-padding-block:60px 10px}
+ body:has(#shop-scroll){padding-bottom:0;overflow:hidden}
+ #shop-scroll{display:block;height:calc(100vh - var(--navspace));height:calc(100dvh - var(--navspace));overflow:auto;overscroll-behavior-y:contain;scroll-padding-block:60px 10px}
  #shop-scroll .night-foot{padding-bottom:16px}
 }
 .product-page .product-layout .plan:has(input:checked){border-color:#bd98ff;box-shadow:inset -3px 0 #bd98ff}
@@ -1410,3 +1410,88 @@ body .landing>#hero-results:not([hidden]){position:static;max-height:112px;margi
  .order-summary .linecard .spread{margin-top:4px}
  .order-summary .draft summary{font-size:14px}
 }
+
+/* Real19 — lower storefront and product information */
+.deck-grid,.steps19,.related-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bundle-card,.related-link,.inquiry-grid>.panel{
+ border:1px solid #bc94ff82;border-radius:20px;min-width:0;
+ background:radial-gradient(ellipse at 92% 0%,#8657ee24,transparent 70%),var(--panel);
+ box-shadow:inset 0 1px #e6d3ff22,0 0 12px #9256ff21
+}
+.bundle-card{display:flex;flex-direction:column;padding:14px 16px 6px}
+.bundle-name,.related-link{display:flex;align-items:center;gap:10px}
+.bundle-name{padding-bottom:10px}
+.bundle-name h3,.service-info h2,.inquiry-grid h2{font-size:16px;line-height:1.75;margin:0}
+.bundle-name img,.related-link img{width:36px;height:36px;background:#fff;object-fit:contain;padding:5px;border-radius:12px;flex:none}
+.bundle-option{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto 22px;gap:8px;flex:1;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.bundle-label{display:grid;line-height:1.7;justify-items:start}
+.bundle-label small,.steps19 p,.service-info p,.ask-box p,.faq19 p{color:var(--muted)}
+.bundle-option .money,.related-link>.i:last-child{color:var(--brand)}
+.bundle-option .money{font-weight:700;white-space:nowrap;letter-spacing:0}
+.bundle-option .i,.related-link>.i:last-child{width:20px;transition:transform .18s}
+.bundle-option:hover .i,.related-link:hover>.i:last-child{transform:translateX(-3px)}
+.steps19{grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:20px;list-style:none;background:linear-gradient(115deg,#7555d81a,transparent),var(--panel);border-radius:20px;border:1px solid var(--line)}
+.steps19 li{position:relative;display:grid;align-content:start;gap:10px}
+.step-pin,.ask-box>.i{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#ead8ff,#ad85ff);color:#311656}
+.steps19 li:not(:last-child):after{content:"";position:absolute;top:20px;right:52px;left:2px;height:1px;background:linear-gradient(90deg,#bd92ff27,#bf93ff)}
+.steps19 p,.service-info p,.ask-box p,.faq19 p{margin:4px 0 0;font-size:14px;line-height:1.95}
+.steps19 .telegram-link,.ask-box .telegram-link,.faq19 .telegram-link{padding:0;min-height:0;color:var(--brand);background:none;direction:ltr;display:inline}
+.benefit,.faq19 details,.steps19{border-color:#b586ff40}
+.inquiry-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.inquiry-grid>.panel{padding:22px}
+.ask-box{display:grid;gap:10px;justify-items:start}
+.ask-box>.i{padding:8px}
+.ask-box .button{width:100%}
+.inquiry-facts{display:grid;gap:9px;margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;line-height:1.85}
+.inquiry-facts>div{display:flex;gap:10px;align-items:flex-start}
+.inquiry-facts .i{color:var(--brand);flex:none;margin-top:4px}
+.related-list{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.related-link{padding:14px;font-size:15px;font-weight:600}
+.related-link>.i:last-child{margin-inline-start:auto}
+.product-layout .service-info{margin:8px 0 14px}
+.product-layout .service-info h2{font-size:14px;color:var(--brand)}
+.product-layout .order-hint{min-height:28px;display:flex;align-items:center}
+.product-layout .cart-confirmed{font-weight:700;color:var(--brand)}
+.faq19 details{border-bottom:1px solid var(--line);padding-block:3px}
+.faq19 summary{padding:14px 0;cursor:pointer;font-weight:700}
+.faq19 details[open] summary{color:var(--brand)}
+.faq19 details p{margin:0 0 14px}
+.faq19 .actions{margin-top:16px}
+@media(max-width:940px){
+ .deck-grid,.steps19{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .inquiry-grid{grid-template-columns:1fr}
+ .steps19 li:nth-child(2):after{display:none}
+}
+@media(max-width:740px){
+ :root{--navspace:calc(82px + env(safe-area-inset-bottom,0px))}
+ #shop-scroll{padding-bottom:8px}
+ .deck-grid,.steps19,.related-list,.inquiry-grid{gap:10px}
+ .bundle-card{padding:10px 11px 5px;border-radius:16px}
+ .bundle-name{gap:7px;min-height:55px;padding-bottom:7px}
+ .bundle-name h3{font-size:13px;line-height:1.6}
+ .bundle-name img,.related-link img{width:30px;height:30px;border-radius:10px}
+ .bundle-option{grid-template-columns:1fr 16px;gap:2px;padding:8px 0;align-content:center;font-size:13px}
+ .bundle-label{grid-column:1/-1;display:flex;align-items:center;gap:3px 6px;flex-wrap:wrap}
+ .bundle-label small{font-size:12px}
+ .bundle-option .money{font-size:13px}
+ .bundle-option .i{width:15px}
+ .steps19{padding:14px;gap:16px}
+ .steps19 p,.service-info p,.ask-box p,.faq19 p,.inquiry-facts{font-size:13px}
+ .steps19 li{gap:7px;font-size:14px}
+ .related-link{border-radius:15px;padding:10px 12px;font-size:14px}
+ .inquiry-grid>.panel{padding:15px}
+ .ask-box{grid-template-columns:38px 1fr;align-items:center}
+ .ask-box>.i{width:34px;height:34px}
+ .ask-box p,.ask-box .button{grid-column:1/-1;margin:0}
+ .product-page .service-info h2,.inquiry-grid .ask-box h2{font-size:14px}
+ .product-layout .order-hint{font-size:12px}
+ .faq19 summary{font-size:14px;line-height:1.8}
+}
+@media(max-width:359px){
+ .deck-grid{grid-template-columns:1fr}
+ .bundle-name{min-height:0}
+ .bundle-option{grid-template-columns:minmax(0,1fr) auto 16px}
+ .bundle-label{grid-column:1}
+}
+
+main img.art[src$="scene-apple-music.webp"]{object-fit:contain;background:radial-gradient(ellipse at center,#563164,#211b39 70%);padding:8px}

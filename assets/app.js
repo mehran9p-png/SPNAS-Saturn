@@ -191,7 +191,7 @@ function storeFooter(){
   E('div','night-links',
    group('فروشگاه',[['همهٔ محصولات','catalog'],['مجله','blog'],['دربارهٔ ما','about'],['انتخاب هوشمند','finder']]),
    group('حساب من',[['داشبورد','account'],...(previewOnly?[['سبد خرید','cart'],['انتخاب اشتراک','finder']]:[['سفارش‌ها','orders'],['تیکت‌ها','tickets']])]),
-   group('راهنما',[['پرسش‌ها','faq'],['پشتیبانی','contact'],['شرایط خرید','terms']])),
+   group('راهنما',[['پرسش‌ها','faq'],['پشتیبانی','contact'],['شرایط خرید','terms'],['حریم خصوصی','privacy']])),
   E('div','night-end',D('span',{},'© '+db.settings.brand+' · اشتراک‌های دیجیتال'),
    D('a',{href:'https://t.me/vaslkar',dir:'ltr'},'@vaslkar',I('paperPlane')))))
 
@@ -219,7 +219,7 @@ window.addEventListener('visibilitychange',async()=>{
 /* Same-origin API, form and accessible feedback helpers */
 async function request(path,method='GET'){
  if(method==='GET' && path==='bootstrap'){
-   const response=await fetch(storefrontBase+'/catalog.json?v=real18')
+   const response=await fetch(storefrontBase+'/catalog.json?v=real19')
    if(!response.ok)throw Error('فهرست محصولات دریافت نشد.')
    return response.json()
  }
@@ -400,11 +400,12 @@ function planDetails(v) {
     const facts=[['نوع دسترسی',v.accessType],['مدت اعتبار',v.duration],['فعال‌سازی',v.delivery],['ضمانت',v.warranty]];
     return E('div','facts',
         facts.filter(([,value])=>value?.trim()).map(([key,val])=>E('div','fact',D('span',{},key),D('b',{},val))),
-        facts.some(([,value])=>!value?.trim())&&hint('برای مشخصات اعلام‌نشده، پیش از خرید از پشتیبانی بپرسید.'),
+
         A('پرسش از پشتیبانی',previewOnly?'contact':'tickets','textlink','ticket'));
 }
 function articleImage(a){
-    const art={'choose-plan':'selectPlan','api-vs-subscription':'selectPlan','safe-digital-purchase':'privacy','order-tracking':'parcel'};
+    if(!a.cover&&a.slug==='api-vs-subscription')return '/assets/art/scene-apple-music.webp';
+    const art={'choose-plan':'selectPlan','safe-digital-purchase':'privacy','order-tracking':'parcel'};
     return a.cover||(Object.hasOwn(art,a.slug)?'/assets/art/guide-'+art[a.slug]+'.svg':'');
 }
 function articleCard(a) { return D('a', { class: 'itemcard', href: '#/article/' + enc(a.slug) }, E('div', 'cardimage', img(articleImage(a), a.slug, 'art')), E('div', 'cardinfo', D('small', {}, 'مجله / راهنما'), D('h3', {}, a.title), D('p', {}, a.summary)), E('div', 'cardfoot', D('small', {}, 'خواندن مطلب'), I('arrow'))); }
@@ -560,15 +561,10 @@ function subscriptionPicker(products){
 }
 paths.clock='M12 4a8 8 0 1 1-7.6 5M4 3v6h6M12 8v5l3 2'
 function subscriptionHelp(){
- const questions=[
-  ['کدام منطقه برای Apple Music مناسب است؟','منطقهٔ بسته باید با کشور حساب اپل شما یکی باشد. پیش از انتخاب بسته، بخش Country/Region حساب را بررسی کنید.'],
-  ['قیمت اسپاتیفای را چطور بپرسم؟','کشور حساب و مدت اشتراک موردنظر را برای پشتیبانی بفرستید تا قیمت و موجودی را بررسی کند. رمز یا کد ورود را ارسال نکنید.'],
-  ['ضمانت اشتراک تا چه زمانی است؟','تا روز آخر؛ در صورت قطع، اشتراک دوباره فعال یا جایگزین می‌شود.'],
-  ['چطور اشتراکم را تمدید کنم؟','نام سرویس، نوع اشتراک و تاریخ پایان آن را برای پشتیبانی بفرستید تا شرایط تمدید روی همان حساب را بررسی کند.']
- ]
- const icons=['apple-music','spotify','chatgpt']
+ const questions=[FAQs[3],FAQs[5],FAQs[2],FAQs[1]]
+ const icons=['apple-music','spotify']
  const list=E('div','question-list',questions.map(([q,a],i)=>{
-  const mark=icons[i]?logo({slug:icons[i]}):I('clock')
+  const mark=icons[i]?logo({slug:icons[i]}):I(i===2?'security':'clock')
   return D('details',{},D('summary',{},E('span','ask-mark',mark),D('span',{},q),I('down')),D('p',{},a))
  }))
  return E('section','sub-help',
@@ -577,7 +573,7 @@ function subscriptionHelp(){
    E('div','flight',D('img',{src:'/assets/art/flight.svg',alt:'',width:240,height:200})),
    E('div','chat-copy',E('span','chat-kind',I('paperPlane'),'پشتیبانی تلگرام'),
     D('h2',{},'برای انتخاب یا تمدید کمک می‌خوای؟'),
-    D('p',{},'نام سرویس و کشور حسابت رو بفرست تا بستهٔ مناسب رو پیشنهاد بدیم.'),
+    D('p',{},'نام سرویس و سؤال خود را در تلگرام برای پشتیبانی بفرستید.'),
     D('a',{class:'chat-go',href:'https://t.me/vaslkar'},'شروع گفت‌وگو',I('arrow')))))
 }
 function guideCard(a,index){
@@ -688,12 +684,26 @@ function matchesFor([purpose,limit,audience]){
 function compass(){
  return E('span','compass-art',I('wand'),I('spark'),I('spark'),I('spark'))
 }
-function specials(){
- const sale=collection('sale')
- const deals=sale.length?sale.map(p=>({p,v:p.offer})):
-  displayProducts().filter(p=>mainSlugs.includes(p.slug)).map(p=>({p,v:startingPlan(p)})).filter(x=>x.v&&x.v.price>0).sort((a,b)=>a.v.price-b.v.price)
- return deals.length?E('section','deal-zone',sect(sale.length?'پیشنهادهای ویژه':'اشتراک‌های اقتصادی',null,A(sale.length?'همهٔ تخفیف‌ها':'همهٔ محصولات',sale.length?'sale':'catalog?sort=low','textlink')),
-   E('div','deal-list',deals.slice(0,3).map(x=>planLink(x))),null):null
+function comparison(){
+ const groups=db.products.filter(p=>mainSlugs.includes(p.slug)&&visibleVariants(p).length)
+ if(!groups.length)return null
+ return E('section','plan-deck',sect('مقایسه بسته‌ها',null,A('همه محصولات','catalog','textlink','arrow')),
+  E('div','deck-grid',groups.map(p=>E('article','bundle-card',
+   E('div','bundle-name',logo(p),D('h3',{},p.name)),
+   visibleVariants(p).map(v=>A([
+    E('span','bundle-label',D('bdi',{},v.name),D('small',{},v.duration)),
+    priceTag(v),I('arrow')],planURL(p,v),'bundle-option'))))))
+}
+function orderGuide(){
+ const steps=[
+  ['bag','انتخاب بسته','مدت و قیمت را بررسی کنید و بسته را به سبد بیفزایید.'],
+  ['learning','کپی پیام','در سبد، «بررسی سفارش» و سپس «کپی متن سفارش» را بزنید.'],
+  ['paperPlane','ارسال در تلگرام',D('span',{},'پیام را برای ',telegramLink(),' بفرستید.')],
+  ['clock','فعال‌سازی','معمولاً ۱۰ دقیقه تا ۱٫۵ ساعت']
+ ]
+ return E('section','order-guide',sect('چطور سفارش بدهم؟',null,A('سبد خرید','cart','textlink','bag')),
+  E('ol','steps19',steps.map(([icon,title,body],i)=>D('li',{},
+   E('span','step-pin',I(icon)),E('div','',D('b',{},fmt(i+1)+' · '+title),D('p',{},body))))))
 }
 function finder(){
  const root=E('section','finder studio')
@@ -790,8 +800,8 @@ function trust(){
 function storefront(){
     const catalog=displayProducts();
     const items=mainSlugs.map(slug=>catalog.find(p=>p.slug===slug)).filter(Boolean);
-    return [E('div','shelf',showcase(items)),subscriptionPicker(catalog),specials(),
-        trust(),
+    return [E('div','shelf',showcase(items)),subscriptionPicker(catalog),comparison(),
+        trust(),orderGuide(),
         collection('best').length>0 && showcase(collection('best'),'پرفروش‌ها',A('مشاهده همه ←','best','textlink')),
         db.articles.length>0 && E('section','section',sect('راهنمای خرید',null,A('مجله SPNAS','blog','textlink','arrow')),
             E('div','story-grid',db.articles.slice(0,4).reverse().map(guideCard))),
@@ -966,7 +976,7 @@ function enhanceView(){
     if(navigator.connection?.saveData || !['home','tour','catalog','sale','best','blog','faq','contact','terms','article'].includes(routeName))return;
     const view=activeView;
     if(!window.flowReady){
-        flowLoading??=loadScript('/assets/particles.js?v=real18')
+        flowLoading??=loadScript('/assets/particles.js?v=real19')
           .catch(()=>{flowLoading=null;console.warn('نمای ثابت فروشگاه فعال است.')});
         return;
     }
@@ -1218,23 +1228,51 @@ function catalog(pr) {
 }
 function faqRows(rows) { return D('div', {}, rows.map(([q, a]) => D('details', {}, D('summary', {}, q), D('p', {}, a)))); }
 const FAQs = [
- ['چطور سفارش بدهم؟','بسته را به سبد اضافه کنید، خلاصه را بررسی کنید و پیام سفارش را در تلگرام برای @vaslkar بفرستید. پرداخت آنلاین غیرفعال است.'],
+ ['چطور سفارش بدهم؟','بسته را به سبد اضافه کنید، خلاصه را بررسی کنید و پیام سفارش را در تلگرام برای ⁦@vaslkar⁩ بفرستید. پرداخت آنلاین غیرفعال است.'],
  ['فعال‌سازی چقدر طول می‌کشد؟','معمولاً ۱۰ دقیقه تا ۱٫۵ ساعت.'],
  ['ضمانت تا چه زمانی است؟','تا روز آخر؛ در صورت قطع، اشتراک دوباره فعال یا جایگزین می‌شود.'],
  ['Apple Music روی چه حسابی فعال می‌شود؟','روی Apple ID خودتان فعال می‌شود و در اندروید با Gmail هم قابل استفاده است.'],
- ['برای پیگیری چه کنم؟','در همان گفتگوی تلگرام با @vaslkar پیام بدهید. رمز یا کد ورود را ارسال نکنید.']
+ ['برای پیگیری چه کنم؟','در همان گفتگوی تلگرام با ⁦@vaslkar⁩ پیام بدهید. رمز یا کد ورود را ارسال نکنید.'],
+ ['قیمت سرویس‌های استعلامی را چطور بپرسم؟','در صفحهٔ سرویس، «استعلام در تلگرام» را بزنید و پیام را برای ⁦@vaslkar⁩ بفرستید.'],
+ ['کدام سرویس‌ها آی‌پی ثابت دارند؟','Surfshark و Windscribe شامل آی‌پی ثابت مناسب ترید هستند.']
 ];
 
 /* Product configuration, detail, comparison and moderated reviews */
+const serviceNotes={
+ chatgpt:'با اشتراک ماهانهٔ ChatGPT می‌توانید برای نوشتن متن، بررسی ایده‌ها و برنامه‌نویسی از دستیار هوش مصنوعی استفاده کنید.',
+ gemini:'Gemini دستیار هوش مصنوعی گوگل برای کار با متن، تصویر و داده است. اشتراک یک‌ماهه در دو طرح Plus و Pro ارائه می‌شود.',
+ claude:'Claude دستیار هوش مصنوعی برای نگارش، بررسی اسناد و کدنویسی است. برای انتخاب اشتراک، نوع بسته و مدت آن را از پشتیبانی بپرسید.',
+ perplexity:'Perplexity برای جست‌وجو و بررسی پاسخ‌ها همراه با منابع است. برای اطلاع از نوع و مدت اشتراک پیام بدهید.',
+ spotify:'با اشتراک Spotify Premium به سرویس پخش موسیقی و پادکست دسترسی دارید. مدت اشتراک را هنگام استعلام مشخص کنید.',
+ 'apple-music':'اشتراک دوماهه روی Apple ID خودتان فعال می‌شود. در اندروید هم با Gmail قابل استفاده است. منطقهٔ ترکیه یا آمریکا را انتخاب کنید.',
+ 'youtube-premium':'اشتراک یک‌ماههٔ YouTube Premium برای تماشای ویدیو و گوش دادن به موسیقی در یوتیوب است.',
+ roblox:'اعتبار Roblox برای استفاده در محیط بازی است. مقدار اعتبار موردنظر را هنگام استعلام به پشتیبانی بگویید.',
+ surfshark:'اشتراک دوماههٔ Surfshark شامل آی‌پی ثابت مناسب ترید است.',
+ windscribe:'اشتراک یک‌سالهٔ Windscribe شامل آی‌پی ثابت مناسب ترید است.'
+}
+function serviceInfo(p){
+ return E('div','service-info',D('h2',{},p.slug==='roblox'?'اعتبار بازی': 'این اشتراک شامل چیست؟'),
+  D('p',{},serviceNotes[p.slug]||p.description))
+}
+function related(p){
+ const same=db.products.filter(x=>x.id!==p.id&&x.categoryId===p.categoryId)
+ const picks=same.length?same:db.products.filter(x=>x.id!==p.id&&!visibleVariants(x).length).slice(0,3)
+ if(!picks.length)return null
+ return E('section','related19 section',sect(same.length?'محصولات مرتبط':'دیگر سرویس‌های استعلامی'),
+  E('div','related-list',picks.slice(0,4).map(x=>A([brandOf(x)?logo(x):I('box'),D('bdi',{},x.name),I('arrow')],productPath(x),'related-link'))))
+}
 function viewProduct(slug) {
     const p=findProduct(slug);
     if(!p)return notFound();
     if(!visibleVariants(p).length)return E('div','product-page inquiry-page',
         crumbs(['محصولات','catalog'],p.name),
         E('section','spotlight',E('div','spotcopy',tag(catName(p)),D('h1',{},p.name),D('p',{},p.description)),productVisual(p)),
-        E('section','panel section stack',D('h2',{},'استعلام قیمت و موجودی'),
-          D('p',{},'برای دریافت قیمت روز '+p.name+' پیام آماده را در تلگرام برای پشتیبانی بفرستید.'),
-          E('div','actions',askPrice(p),telegramLink()),A('بازگشت به محصولات','catalog','textlink','arrow')));
+        E('div','inquiry-grid section',E('section','panel inquiry-copy',serviceInfo(p),
+          E('div','inquiry-facts',E('div','',I('clock'),D('span',{},'فعال‌سازی معمولاً ۱۰ دقیقه تا ۱٫۵ ساعت')),
+            E('div','',I('security'),D('span',{},p.slug==='roblox'?'ضمانت تا روز آخر مربوط به اشتراک‌هاست. شرایط اعتبار بازی را پیش از سفارش بپرسید.':'ضمانت تا روز آخر؛ در صورت قطع، اشتراک دوباره فعال یا جایگزین می‌شود.')))),
+          E('aside','panel ask-box',I('paperPlane'),D('h2',{},'استعلام قیمت و موجودی'),
+           D('p',{},'پیام آماده را در تلگرام برای ',telegramLink(),' بفرستید.'),askPrice(p))),
+        related(p));
     let all = visibleVariants(p), groups = [...new Set(all.map(v => v.group || 'بسته‌ها'))], group = groups[0] || '', sel = null, query = '', mode = 'about', rows = E('div', 'plans'), groupBar = D('div', { class: 'segmented', 'aria-label': 'نوع بسته' }), summary = E('aside', 'stickybox stack'), vsearch = input('variantSearch', { type: 'search', placeholder: 'جستجو در همین گروه', 'aria-label': 'جستجو در بسته‌ها', 'data-testid': 'variant-search' }), content = E('div', 'panel'), contentNav = E('nav', 'segmented'), reviewsVer = 0, reviewOffset = 0;
     const requested = route().query.get('variant');
     const saveSlot=E('div','save-slot');
@@ -1259,8 +1297,8 @@ function viewProduct(slug) {
         jump.disabled=!sel;
         saveSlot.replaceChildren(...(sel?[saveButton(sel.id)]:[]));
         summary.replaceChildren(E('span', 'eyebrow', 'خلاصه انتخاب'), D('h3', {}, sel ? sel.name : 'بسته‌ای انتخاب نشده'), D('div', { class: 'summary-row' }, E('span', 'muted', 'قیمت'), E('span', 'price-big', sel ? priceTag(sel) : '—')), ...[sel && monthlyCost(sel),sel && planDetails(sel)].filter(Boolean),
-        E('div','order-hint',!db.settings.checkoutEnabled?'در این نسخه پرداخت آنلاین غیرفعال است.':'پرداخت ← پیگیری سفارش ← تحویل در پنل'),
-        A('شرایط ضمانت و بازگشت وجه','terms','textlink'), btn('افزودن به سبد', e => { if (sel)
+        D('div',{class:'order-hint',role:'status','aria-live':'polite'},!db.settings.checkoutEnabled?'در این نسخه پرداخت آنلاین غیرفعال است.':'پرداخت ← پیگیری سفارش ← تحویل در پنل'),
+        A('شرایط خرید و ضمانت','terms','textlink'), btn('افزودن به سبد', e => { if (sel)
         addCart(sel.id,e.currentTarget); }, 'primary', 'bag', { 'data-testid': 'add-to-cart', disabled: !sel }), A('مشاهده سبد خرید', 'cart', 'button secondary'), D('hr', { class: 'rule' }), hint('رمز حساب، کد ورود و اطلاعات نشست سرویس‌های دیگر درخواست نمی‌شود.')); }
     function renderPlans() { let vs = visible(); if (!vs.some(v => String(v.id) === String(sel?.id)))
         sel = vs[0] || null; rows.replaceChildren(...(vs.length ? vs.map(v => { let r = input('variant', { type: 'radio', value: v.id, checked: String(v.id) === String(sel?.id), 'data-testid': 'variant-choice' }); r.onchange = () => { sel = v; renderSummary(); };
@@ -1320,8 +1358,8 @@ function viewProduct(slug) {
         }
     }
     lower();
-    let others = db.products.filter(i => i.id !== p.id && i.categoryId === p.categoryId).slice(0, 4);
-    return D('div', {class:'product-page product-'+p.slug}, crumbs(['محصولات', 'catalog'], p.name), E('section', 'spotlight', E('div', 'spotcopy', tag(catName(p)), D('h1', {}, p.name), D('p', {}, p.description), E('div', 'chips', tag(fmt(all.length) + ' بسته'), A('راهنمای انتخاب','finder','textlink','wand'))), productVisual(p)), E('div', 'twocol section product-layout'+(requested?' direct-plan':''), E('div', 'panel', sect('انتخاب بسته', null,saveSlot), groups.length>1&&groupBar, all.length>4&&field('فیلتر نام بسته', vsearch), all.length>4&&jump,E('div', 'top-space', rows)), summary), E('section', 'section', contentNav, content), others.length > 0 && E('section', 'section', sect('محصولات مرتبط'), E('div', 'cards', others.map(productCard))));
+
+    return D('div', {class:'product-page product-'+p.slug}, crumbs(['محصولات', 'catalog'], p.name), E('section', 'spotlight', E('div', 'spotcopy', tag(catName(p)), D('h1', {}, p.name), D('p', {}, brandOf(p)?.[1]||p.description), E('div', 'chips', tag(fmt(all.length) + ' بسته'), A('راهنمای انتخاب','finder','textlink','wand'))), productVisual(p)), E('div', 'twocol section product-layout'+(requested?' direct-plan':''), E('div', 'panel', sect('انتخاب بسته', null,saveSlot),serviceInfo(p), groups.length>1&&groupBar, all.length>4&&field('فیلتر نام بسته', vsearch), all.length>4&&jump,E('div', 'top-space', rows)), summary), E('section', 'section', contentNav, content), related(p));
 }
 
 /* Local cart, price confirmation and idempotent checkout */
@@ -1373,7 +1411,13 @@ function changeCart(id,delta,adding=false,source){
   else if(delta===null||row.quantity+delta<=0)cart=cart.filter(x=>x!==row);
   else row.quantity+=delta;
   if(!saveCart())toast('سبد فقط در این برگه نگه داشته شد و ممکن است با بازخوانی از بین برود.');
-  else if(adding)toast('بسته به سبد خرید اضافه شد.');
+  else if(adding){
+    const status=source?.closest('.stickybox')?.querySelector('.order-hint');
+    if(status){
+      status.classList.add('cart-confirmed');
+      status.textContent='افزوده شد · تعداد در سبد '+fmt(cart.find(x=>x.variantId===Number(id)).quantity);
+    }else toast('بسته به سبد خرید اضافه شد.');
+  }
   if(adding&&source)requestAnimationFrame(()=>cartFeedback(source))
   if(route().p==='cart')render({scroll:false,focus:false}).then(()=>{
     const control=focus&&[...MAIN.querySelectorAll('[data-qty-focus]')].find(b=>b.dataset.qtyFocus===focus&&!b.disabled);
@@ -1601,7 +1645,15 @@ catch (e) {
 function blog() { return D('div', {}, crumbs('مجله'), head('یادداشت‌ها / JOURNAL', 'مجلهٔ فروشگاه', 'راهنمای انتخاب و استفاده از خدمات دیجیتال.'), db.articles.length ? E('div', 'cards', db.articles.map(articleCard)) : empty('هنوز مطلبی منتشر نشده است.')); }
 function article(slug) { let a = db.articles.find(x => x.slug === slug); if (!a)
     return notFound(); return D('article', {}, crumbs(['مجله', 'blog'], a.title), E('div', 'spotlight', E('div', 'spotcopy', tag('مجله'), D('h1', {}, a.title), D('p', {}, a.summary)), img(articleImage(a), a.slug, 'art')), E('div', 'panel section', E('div', 'prose', a.body)), E('div', 'actions top-space', A('بازگشت به مجله', 'blog', 'button secondary'))); }
-function staticPage(r) { let s = db.settings; let values = { faq: ['راهنمای خرید', faqRows(FAQs)], about: ['درباره ' + s.brand, E('p', 'prose', s.about || s.description)], terms: ['شرایط فروش و حریم خصوصی', D('div', {}, D('h2', {}, 'ضمانت و بازگشت وجه'),D('p',{},'شرایط هر بسته در خلاصه انتخاب و رسید سفارش درج می‌شود. اگر شرایط مشخص نشده، پیش از سفارش از پشتیبانی بپرسید.'),A('ثبت درخواست پشتیبانی',previewOnly?'contact':'tickets','textlink'),D('hr',{class:'rule'}),D('h2', {}, 'شرایط استفاده'), E('p', 'prose', s.terms || 'شرایط فروش هنوز منتشر نشده است.'), D('hr', { class: 'rule' }), D('h2', {}, 'حریم خصوصی'), E('p', 'prose', s.privacy || 'سیاست حریم خصوصی هنوز منتشر نشده است.'))], contact: ['تماس و پشتیبانی', D('div', { class: 'stack' }, D('p', {}, previewOnly?'برای راهنمایی خرید و تمدید، نام سرویس و کشور حساب را در تلگرام بفرستید.':'برای پیگیری سفارش، از حساب خود تیکت ثبت کنید تا مکالمه در همان پرونده باقی بماند.'), E('div','row',D('span',{},'تلگرام'),telegramLink()), !previewOnly&&A('ورود به تیکت‌ها', 'tickets', 'button primary', 'ticket'), s.supportEmail && D('p', {}, 'ایمیل پشتیبانی: ', D('bdi', {}, s.supportEmail)), s.supportPhone && D('p', {}, 'شماره تماس: ', D('bdi', {}, s.supportPhone)), hint('رمز، کد ورود، اطلاعات نشست و کلید API را در پیام‌ها نفرستید.'))] }; let [name, body] = values[r]; return D('div', {}, crumbs(name), head('فروشگاه / GUIDE', name), E('div', 'panel', body)); }
+function staticPage(r) { let s = db.settings; let values = { faq: ['پرسش‌های متداول', E('div','faq19',faqRows(FAQs),E('div','actions',I('paperPlane'),'پشتیبانی',telegramLink()))], about: ['درباره ' + s.brand, E('p', 'prose', s.about || s.description)], privacy:['حریم خصوصی',E('div','stack',
+    D('p',{},previewOnly?'سبد خرید، علاقه‌مندی‌ها و انتخاب‌های راهنمای اشتراک در همین مرورگر ذخیره می‌شوند. با پاک کردن داده‌های سایت از مرورگر حذف می‌شوند.':s.privacy),
+    D('p',{},'لینک سفارش، متن بسته‌ها را در تلگرام باز می‌کند. ارسال پیام با شماست. رمز، کد ورود و اطلاعات نشست را نفرستید.'),
+    A('شرایط خرید','terms','textlink','arrow'))],
+    terms:['شرایط خرید',E('div','stack',D('h2',{},'سفارش و ضمانت'),
+      D('p',{},s.terms),D('p',{},'فعال‌سازی معمولاً ۱۰ دقیقه تا ۱٫۵ ساعت زمان می‌برد.'),
+      !db.settings.checkoutEnabled&&D('p',{},'پرداخت آنلاین غیرفعال است. برای سفارش، پیام خلاصه را در تلگرام بفرستید.'),
+      E('div','actions',telegramLink(),A('حریم خصوصی','privacy','textlink','arrow')))],
+    contact: ['تماس و پشتیبانی', D('div', { class: 'stack' }, D('p', {}, previewOnly?'برای راهنمایی خرید و تمدید، نام سرویس و کشور حساب را در تلگرام بفرستید.':'برای پیگیری سفارش، از حساب خود تیکت ثبت کنید تا مکالمه در همان پرونده باقی بماند.'), E('div','row',D('span',{},'تلگرام'),telegramLink()), !previewOnly&&A('ورود به تیکت‌ها', 'tickets', 'button primary', 'ticket'), s.supportEmail && D('p', {}, 'ایمیل پشتیبانی: ', D('bdi', {}, s.supportEmail)), s.supportPhone && D('p', {}, 'شماره تماس: ', D('bdi', {}, s.supportPhone)), hint('رمز، کد ورود، اطلاعات نشست و کلید API را در پیام‌ها نفرستید.'))] }; let [name, body] = values[r]; return D('div', {}, crumbs(name), head('فروشگاه / GUIDE', name), E('div', 'panel', body)); }
 function notFound() { return D('div', {}, head('۴۰۴ / NOT FOUND', 'این صفحه پیدا نشد.'), empty('ممکن است نشانی تغییر کرده یا محصول از فروشگاه برداشته شده باشد.', A('بازگشت به فروشگاه', 'catalog', 'button primary'))); }
 const adminLabels = { summary: 'نمای کلی', products: 'محصولات', variants: 'بسته‌ها', categories: 'دسته‌بندی', articles: 'مقالات', orders: 'سفارش‌ها', tickets: 'تیکت‌ها', reviews: 'دیدگاه‌ها', settings: 'تنظیمات' };
 const kindLabel = { products: 'محصول', variants: 'بسته', categories: 'دسته', articles: 'مقاله' };
@@ -1695,7 +1747,7 @@ async function admin(s, q) { if (!requireUser())
     return ticketDetail(s[1], true); if (!Object.hasOwn(adminLabels,k))
     return notFound(); let nav = E('nav', 'adminlinks', Object.entries(adminLabels).map(([v, n]) => A(n, v === 'summary' ? 'admin' : 'admin/' + v, 'chip ' + (k === v ? 'active' : '')))); let body; if (k === 'summary') {
     let { summary: a } = await request('admin/summary');
-    body = D('div', {}, E('div', 'stats', [['سفارش‌ها', a.orders], ['در انتظار پرداخت', a.pendingOrders], ['تیکت‌های باز', a.openTickets], ['محصولات', a.products]].map(([l, n]) => E('div', 'statbox', hint(l), D('strong', {}, fmt(n))))), E('div', 'panel section', sect('مبالغ ثبت‌شده'), E('div', 'summary-row', D('span', {}, 'پرداخت واقعی'), money(a.paidTotal)), E('div', 'summary-row', D('span', {}, 'پرداخت آزمایشی'), money(a.demoPaidTotal))), E('div', 'panel section', D('h3', {}, 'وضعیت فروشگاه'), hint('حالت درگاه: ' + (db.settings.paymentMode === 'demo' ? 'آزمایشی' : db.settings.paymentMode === 'provider' ? 'ارائه‌دهنده پرداخت' : 'غیرفعال')), hint(db.settings.catalogConfirmed ? 'کاتالوگ تأیید شده است.' : 'کاتالوگ نمونه است؛ قبل از فروش واقعی آن را بررسی کنید.')));
+    body = D('div', {}, E('div', 'stats', [['سفارش‌ها', a.orders], ['در انتظار پرداخت', a.pendingOrders], ['تیکت‌های باز', a.openTickets], ['محصولات', a.products]].map(([l, n]) => E('div', 'statbox', hint(l), D('strong', {}, fmt(n))))), E('div', 'panel section', sect('مبالغ ثبت‌شده'), E('div', 'summary-row', D('span', {}, 'پرداخت واقعی'), money(a.paidTotal)), E('div', 'summary-row', D('span', {}, 'پرداخت آزمایشی'), money(a.demoPaidTotal))), E('div', 'panel section', D('h3', {}, 'وضعیت فروشگاه'), hint('حالت درگاه: ' + (db.settings.paymentMode === 'demo' ? 'آزمایشی' : db.settings.paymentMode === 'provider' ? 'ارائه‌دهنده پرداخت' : 'غیرفعال')), hint(db.settings.catalogConfirmed ? 'کاتالوگ تأیید شده است.' : 'قیمت‌های کاتالوگ تأیید شده‌اند. پرداخت آنلاین غیرفعال است.')));
 }
 else if (kindLabel[k])
     body = await adminCatalog(k);
@@ -1709,7 +1761,7 @@ else
     body = await adminConfig(); return D('div', {}, crumbs(['حساب کاربری', 'account'], 'مدیریت'), head('مدیریت / OPERATIONS', 'میز کار فروشگاه'), nav, E('div', 'section', body)); }
 
 /* Page dispatcher and route transitions */
-function routeTitle(r) { return { finder:'اشتراک مناسب من',settings:'تنظیمات حساب',tour:'گشت در فروشگاه',sale:'تخفیف‌ها',best:'پرفروش‌ها',home: 'فروشگاه ابزار دیجیتال', catalog: 'کاتالوگ', product: displayProducts().find(p=>p.slug===r.s[0])?.name, login: 'ورود', register: 'ثبت‌نام', summary:'خلاصه سفارش',cart: 'سبد خرید', orders: 'سفارش‌ها', order: 'جزئیات سفارش', tickets: 'تیکت‌ها', ticket: 'گفتگو', admin: 'مدیریت فروشگاه', blog: 'مجله', article: db.articles.find(x => x.slug === r.s[0])?.title, faq: 'راهنما', terms: 'شرایط فروش', contact: 'تماس', about: 'درباره', account: 'حساب کاربری' }[r.p] || 'فروشگاه'; }
+function routeTitle(r) { return { finder:'اشتراک مناسب من',settings:'تنظیمات حساب',tour:'گشت در فروشگاه',sale:'تخفیف‌ها',best:'پرفروش‌ها',home: 'فروشگاه ابزار دیجیتال', catalog: 'کاتالوگ', product: displayProducts().find(p=>p.slug===r.s[0])?.name, login: 'ورود', register: 'ثبت‌نام', summary:'خلاصه سفارش',cart: 'سبد خرید', orders: 'سفارش‌ها', order: 'جزئیات سفارش', tickets: 'تیکت‌ها', ticket: 'گفتگو', admin: 'مدیریت فروشگاه', blog: 'مجله', article: db.articles.find(x => x.slug === r.s[0])?.title, faq: 'راهنما', privacy:'حریم خصوصی',terms: 'شرایط فروش', contact: 'تماس', about: 'درباره', account: 'حساب کاربری' }[r.p] || 'فروشگاه'; }
 async function render(opts = {}) { let n = ++epoch, r = route(); if (dlg.open)
     dlg.close(); let pg; document.title = routeTitle(r) + ' | ' + db.settings.brand; let asyncPage = ['order', 'orders', 'tickets', 'ticket', 'admin'].includes(r.p); if (asyncPage)
     MAIN.replaceChildren(loading()); try {
@@ -1744,6 +1796,7 @@ async function render(opts = {}) { let n = ++epoch, r = route(); if (dlg.open)
         case 'tour': pg=collectionTour();break;
         case 'faq':
         case 'terms':
+        case 'privacy':
         case 'about':
         case 'contact':
             pg = staticPage(r.p);

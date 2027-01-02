@@ -347,7 +347,7 @@ function mountHero(host,keys,change){
    if(!alive||ticket!==serial)return
    if(!current){
     const mark=new Path2D(paths.spnas)
-    ctx.save();ctx.scale(side/118,side/118);ctx.translate(9,14);ctx.fillStyle='#281341';ctx.fill(mark);ctx.restore()
+    ctx.save();ctx.scale(side/118,side/118);ctx.translate(9,14);ctx.fillStyle=inks[key]||inks.spnas;ctx.fill(mark);ctx.restore()
     current={rgb:[190,170,242],stamp:canvas,cloud:new Uint32Array(total).fill(Math.floor(side*side/2))}
    }
    next=null;due=performance.now()+2900;sync()
@@ -423,8 +423,8 @@ function mount(host,keys,{story=false,change=()=>{}}={}){
   if(touch)deadline=clock+6
   if(story){
    const el=full.parentElement
-   const pos=el.getBoundingClientRect().top+scrollY-12+(el.offsetHeight-full.offsetHeight)*i/(keys.length-1)
-   window.scrollTo({top:Math.max(0,pos),behavior:'instant'})
+   const pos=el.getBoundingClientRect().top+(shopScroller().scrollTop||window.scrollY)-12+(el.offsetHeight-full.offsetHeight)*i/(keys.length-1)
+   shopScroller().scrollTo({top:Math.max(0,pos),behavior:'instant'})
   }
   oldScroll=scrollY;choose(i)
  }
@@ -467,7 +467,7 @@ function mount(host,keys,{story=false,change=()=>{}}={}){
  on(root,'pointerdown',e=>{point(e);pulse=clock;px=x;py=y})
  on(root,'pointerup',e=>{if(e.pointerType==='touch'){active=false;hover=false}})
  on(root,'pointerleave',()=>{active=false;hover=false});on(root,'pointercancel',()=>{active=false;hover=false})
- on(window,'scroll',scroll);on(document,'visibilitychange',resume)
+ on(window,'scroll',scroll);on(document.getElementById('shop-scroll'),'scroll',scroll);on(document,'visibilitychange',resume)
  function resume(){
   if(document.hidden||!visible){cancelAnimationFrame(frame);frame=0}
   else play()
@@ -558,7 +558,7 @@ function mount(host,keys,{story=false,change=()=>{}}={}){
   if(!pause)play()
  }
  dispose=()=>{alive=false;ctrl.abort();ro.disconnect();io.disconnect();cancelAnimationFrame(frame);canvas.remove()}
- choose(0);resize();if(story)requestAnimationFrame(()=>{if(alive){window.scrollTo({top:full.parentElement.getBoundingClientRect().top+scrollY-12,behavior:'instant'});scroll()}})
+ choose(0);resize();if(story)requestAnimationFrame(()=>{if(alive){shopScroller().scrollTo({top:full.parentElement.getBoundingClientRect().top+(shopScroller().scrollTop||window.scrollY)-12,behavior:'instant'});scroll()}})
 }
 return {mount,stop,titles}
 })()
